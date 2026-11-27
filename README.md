@@ -1,0 +1,53 @@
+# Client-Payment · ClientX Plan 2027
+
+Landing page + payment funnel (landing, order form, calendar). Static site + one Cloudflare Pages Function. **Deploy it as Cloudflare *Pages*, not as a Worker.**
+
+```
+index.html  reserver.html  rdv.html  merci.html   pages
+styles.css  app.js  env.js                         code (env.js = local defaults, regenerated at build time)
+img/  fonts/  _headers  robots.txt                 assets
+functions/api/notify.js                            Pages Function: Google Chat notification
+scripts/build.mjs                                  build: copies the site to dist/ and writes dist/env.js from the variables
+```
+
+## Deploy on Cloudflare Pages (one time)
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git** → pick `celbarrah/Client-Payment`, branch `main`.
+2. Build settings:
+
+| Field | Value |
+|---|---|
+| Framework preset | None |
+| Build command | `npm run build` (same as `node scripts/build.mjs`) |
+| Build output directory | `dist` |
+| Root directory | *(empty)* |
+
+   There is no "deploy command" with Pages: every push to `main` builds and deploys by itself.
+3. **Settings → Variables and secrets** (add them for *Production*, and for *Preview* if you want):
+
+| Name | Type | Example | Purpose |
+|---|---|---|---|
+| `META_PIXEL_ID` | Plaintext | `1234567890` (several: `111,222`) | Meta pixel |
+| `GTM_ID` | Plaintext | `GTM-XXXXXXX` | Google Tag Manager |
+| `GOOGLE_TAG_ID` | Plaintext | `G-XXXXXXXXXX` | Google tag (leave empty if Google runs inside GTM) |
+| `WEBHOOK_URL` | Plaintext | `https://radouane.automatespot.com/webhook/plan2027` | n8n workflow that creates the contact in the CRM |
+| `WHATSAPP` | Plaintext | `2126XXXXXXXX` | Enables the "Une question ? WhatsApp" buttons |
+| `SITE_URL` | Plaintext | `https://plan.clientx.ai` | Canonical link of the pages |
+| `GOOGLE_CHAT_WEBHOOK_URL` | **Secret** | the Google Chat webhook link | Team notification when someone clicks "Payer" |
+
+   Empty or missing variable = that feature is off. After any change: **Deployments → Retry deployment** (variables are read at build time), except `GOOGLE_CHAT_WEBHOOK_URL`, which is read at runtime.
+4. **Custom domains → Set up a custom domain** → enter the subdomain (for example `plan.clientx.ai`). Cloudflare shows a CNAME to add at the DNS provider of `clientx.ai`: add only that one record.
+
+## After the first deployment
+- In both CRM payment links, set the redirect after payment to `https://<your-subdomain>/rdv.html?paid=1`.
+- In n8n, activate the workflow and use its **production** URL (`/webhook/…`, not `/webhook-test/…`).
+- In GTM, create *Custom event* triggers named `generate_lead`, `begin_checkout`, `purchase`, `schedule`.
+  If Meta runs inside GTM leave `META_PIXEL_ID` empty (otherwise events count twice).
+
+## Local development
+```
+npm run build      # builds dist/ using the variables of your shell
+npm run dev        # builds, then serves dist/ + the function on http://localhost:8788
+```
+Local secret for the function: create `.dev.vars` containing `GOOGLE_CHAT_WEBHOOK_URL=...` (it is git-ignored).
+Manual deployment without Git: `npm run deploy` (needs `npx wrangler login`).
