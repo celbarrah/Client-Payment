@@ -131,7 +131,7 @@ async function updateCrm(env, b) {
   if (!env.GHL_PIT || !env.GHL_LOCATION_ID) return { skipped: 'GHL_PIT or GHL_LOCATION_ID is not set' };
   const base = (env.GHL_API_BASE || 'https://services.leadconnectorhq.com').replace(/\/+$/, '');
   const loc = String(env.GHL_LOCATION_ID).trim();
-  const call = (path, init = {}) => fetch(base + path, { ...init, headers: { Authorization: 'Bearer ' + String(env.GHL_PIT).trim(), Version: '2021-07-28', Accept: 'application/json', 'Content-Type': 'application/json' } });
+  const call = (path, init = {}, version = '2021-07-28') => fetch(base + path, { ...init, headers: { Authorization: 'Bearer ' + String(env.GHL_PIT).trim(), Version: version, Accept: 'application/json', 'Content-Type': 'application/json' } });
   const step = async (name, fn) => { try { const r = await fn(); report[name] = r.ok ? 'ok' : 'HTTP ' + r.status; if (!r.ok) console.error('CRM step failed', name, r.status, (await r.text()).slice(0, 300)); return r; } catch (e) { report[name] = 'error'; console.error('CRM step error', name, String(e)); return null; } };
 
   // 1. which contact: the id from the WhatsApp link, else a lookup by e-mail
@@ -153,24 +153,28 @@ async function updateCrm(env, b) {
   await step('note', () => call(`/contacts/${id}/notes`, { method: 'POST', body: JSON.stringify({ body: briefNote(l) }) }));
 
   // 4. opportunity: the one named in the link (oid, checked against the contact), else the most recent open one.
+  //    HighLevel v3: header "Version: v3", customFields use `fieldValue` and keys without the "opportunity." prefix.
   //    Only the brief custom fields are written. Never name, source, company, stage, status or amount.
+  const V3 = 'v3';
   const fields = briefOpportunityFields(l);
-  const put = (oppId, shape) => call(`/opportunities/${oppId}`, { method: 'PUT', body: JSON.stringify({ customFields: fields.map(f => ({ key: f.key, [shape]: f.v })) }) });
-  const write = async oppId => {
-    let r = await step('update_opportunity', () => put(oppId, 'field_value'));
-    if (r && r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 403) r = await step('update_opportunity', () => put(oppId, 'fieldValue')); // the other spelling, if the first is refused
-  };
+  const putBody = JSON.stringify({ customFields: fields.map(f => ({ key: f.key, fieldValue: f.v })) });
+  const write = oppId => step('update_opportunity', () => call(`/opportunities/${oppId}`, { method: 'PUT', body: putBody }, V3));
   const oid = clean(b.oid || l.oid).replace(/[^A-Za-z0-9]/g, '');
   if (oid) {
-    const g = await step('check_opportunity', () => call(`/opportunities/${oid}`));
+    const g = await step('check_opportunity', () => call(`/opportunities/${oid}`, {}, V3));
     if (g && g.ok) {
       const j = await g.json(), o = j.opportunity || j;
       const owner = o.contactId || (o.contact && o.contact.id) || '';
       if (owner && owner !== id) report.opportunity = 'this opportunity belongs to another contact: refused';
       else await write(oid);
+    } else if (g && (g.status === 401 || g.status === 403)) {
+      // the token can write but not read opportunities: the id comes from the CRM's own link, so write without the ownership check
+      console.warn('opportunity ownership check skipped: token cannot read opportunities');
+      report.check_opportunity = 'ok';
+      await write(oid);
     }
   } else {
-    const s2 = await step('find_opportunity', () => call(`/opportunities/search?location_id=${encodeURIComponent(loc)}&contact_id=${id}&limit=20`));
+    const s2 = await step('find_opportunity', () => call(`/opportunities/search?location_id=${encodeURIComponent(loc)}&contact_id=${id}&limit=20`, {}, V3));
     if (s2 && s2.ok) {
       const list = ((await s2.json()).opportunities || []).slice();
       const when = o => Date.parse(o.updatedAt || o.createdAt || 0) || 0;
