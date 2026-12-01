@@ -75,6 +75,12 @@ window.CX = (function () {
     try { if (fromUrl) sessionStorage.setItem('cx_cid', fromUrl); return fromUrl || sessionStorage.getItem('cx_cid') || ''; } catch (e) { return fromUrl; }
   };
 
+  /* Identifiant de l'opportunité passé dans le lien du brief : brief.html?cid=...&oid=... (même principe que cid) */
+  const oref = () => {
+    const fromUrl = qget('oid', 'opportunity_id', 'opportunityid', 'opp');
+    try { if (fromUrl) sessionStorage.setItem('cx_oid', fromUrl); return fromUrl || sessionStorage.getItem('cx_oid') || ''; } catch (e) { return fromUrl; }
+  };
+
   /* Origine de la visite : TOUS les paramètres utm_* (utm_source, utm_medium, utm_campaign, utm_content, utm_term,
      utm_id, utm_asset, utm_source_platform, utm_creative_format, …) et les identifiants de clic des régies.
      Mémorisés dès la première page, gardés jusqu'à l'envoi du lead. utm = dernière visite avec paramètres (remplacée en bloc), utm_first = première visite. */
@@ -178,5 +184,5 @@ window.CX = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  return { CONFIG, OFFERS, TVA, ht, store, send, track, dh, esc, framed, ref, payUrl };
+  return { CONFIG, OFFERS, TVA, ht, store, send, track, dh, esc, framed, ref, oref, payUrl };
 })();

@@ -68,7 +68,7 @@
 <script>
 {
   const $ = id => document.getElementById(id);
-  CX.ref(); // garde ?cid= en mémoire de session (lien reçu sur WhatsApp)
+  CX.ref(); CX.oref(); // garde ?cid= et ?oid= en mémoire de session (lien reçu sur WhatsApp)
   // Retour de paiement : le lien Payzone redirige vers brief.html?paid=1. L'achat est compté une seule fois (même navigateur que la commande).
   // Sur un autre appareil (lien reçu par le CRM), la commande n'est pas en mémoire : la formule vient de ?offer=diag|plan.
   const offerParam = CX.store.get('offer_url');
@@ -191,10 +191,10 @@
     if (cur < list.length - 1) { cur++; CX.store.set('brief_step', cur); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const q = scoreLead(data);
     const contact = CX.store.get('contact') || {};
-    const lead = Object.assign({}, data, { ref: CX.ref(), contact, leadScore: q.score, tags: q.tags, submittedAt: new Date().toISOString() }); // ref = identifiant du contact CRM (brief.html?cid=…)
+    const lead = Object.assign({}, data, { ref: CX.ref(), oid: CX.oref(), contact, leadScore: q.score, tags: q.tags, submittedAt: new Date().toISOString() }); // ref = identifiant du contact CRM (brief.html?cid=…)
     CX.store.set('lead', lead); CX.store.set('brief_step', 0);
     $('next').disabled = true; $('next').textContent = 'Envoi…';
-    CX.send('brief_complete', { cid: CX.ref(), lead }).then(() => { location.href = 'rdv.html'; });
+    CX.send('brief_complete', { cid: CX.ref(), oid: CX.oref(), lead }).then(() => { location.href = 'rdv.html'; });
   });
   render();
 }

@@ -55,6 +55,7 @@ function briefMessage(b, crmLine) {
     `*Entreprise :* ${t(c.company)}`,
     `*WhatsApp :* ${t(c.whatsapp, 30)}`,
     `*E-mail :* ${t(c.email, 100)}`,
+    `*ID opportunité :* ${t(l.oid || b.oid, 60)}`,
     `*ID contact CRM :* ${(l.ref || b.cid) ? t(l.ref || b.cid, 60) : '⚠️ inconnu (brief ouvert sans le lien WhatsApp : rapprocher par e-mail ou téléphone)'}`, '',
     `*Score :* ${Number.isFinite(l.leadScore) ? l.leadScore : '—'} / 100 · ${tags}`, '',
     `*Secteur :* ${t(l.sector, 60)}`,
@@ -151,18 +152,31 @@ async function updateCrm(env, b) {
   await step('update_contact', () => call(`/contacts/${id}`, { method: 'PUT', body: JSON.stringify({ customFields: briefFields(l) }) }));
   await step('note', () => call(`/contacts/${id}/notes`, { method: 'POST', body: JSON.stringify({ body: briefNote(l) }) }));
 
-  // 4. opportunity: the most recent open one of this contact; only the brief custom fields are written
-  const s = await step('find_opportunity', () => call(`/opportunities/search?location_id=${encodeURIComponent(loc)}&contact_id=${id}&limit=20`));
-  if (s && s.ok) {
-    const list = ((await s.json()).opportunities || []).slice();
-    const when = o => Date.parse(o.updatedAt || o.createdAt || 0) || 0;
-    list.sort((x, y) => ((y.status === 'open') - (x.status === 'open')) || (when(y) - when(x)));
-    if (!list.length) { report.opportunity = 'no opportunity for this contact'; }
-    else {
-      const fields = briefOpportunityFields(l);
-      const put = shape => call(`/opportunities/${list[0].id}`, { method: 'PUT', body: JSON.stringify({ customFields: fields.map(f => ({ key: f.key, [shape]: f.v })) }) });
-      let r = await step('update_opportunity', () => put('field_value'));
-      if (r && r.status >= 400 && r.status < 500) r = await step('update_opportunity', () => put('fieldValue')); // the other spelling, if the first is refused
+  // 4. opportunity: the one named in the link (oid, checked against the contact), else the most recent open one.
+  //    Only the brief custom fields are written. Never name, source, company, stage, status or amount.
+  const fields = briefOpportunityFields(l);
+  const put = (oppId, shape) => call(`/opportunities/${oppId}`, { method: 'PUT', body: JSON.stringify({ customFields: fields.map(f => ({ key: f.key, [shape]: f.v })) }) });
+  const write = async oppId => {
+    let r = await step('update_opportunity', () => put(oppId, 'field_value'));
+    if (r && r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 403) r = await step('update_opportunity', () => put(oppId, 'fieldValue')); // the other spelling, if the first is refused
+  };
+  const oid = clean(b.oid || l.oid).replace(/[^A-Za-z0-9]/g, '');
+  if (oid) {
+    const g = await step('check_opportunity', () => call(`/opportunities/${oid}`));
+    if (g && g.ok) {
+      const j = await g.json(), o = j.opportunity || j;
+      const owner = o.contactId || (o.contact && o.contact.id) || '';
+      if (owner && owner !== id) report.opportunity = 'this opportunity belongs to another contact: refused';
+      else await write(oid);
+    }
+  } else {
+    const s2 = await step('find_opportunity', () => call(`/opportunities/search?location_id=${encodeURIComponent(loc)}&contact_id=${id}&limit=20`));
+    if (s2 && s2.ok) {
+      const list = ((await s2.json()).opportunities || []).slice();
+      const when = o => Date.parse(o.updatedAt || o.createdAt || 0) || 0;
+      list.sort((x, y) => ((y.status === 'open') - (x.status === 'open')) || (when(y) - when(x)));
+      if (!list.length) report.opportunity = 'no opportunity for this contact';
+      else await write(list[0].id);
     }
   }
   return report;
@@ -191,9 +205,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     } else {
       const report = await updateCrm(env, b);
       crm = report;
-      const failed = Object.entries(report).filter(([, v]) => v !== 'ok');
+      const failed = Object.entries(report).filter(([, v]) => v !== 'ok').map(([k, v]) => [k.replace(/_/g, ' '), /401|403/.test(v) ? v + ' : le token n’a pas cette permission' : v]);
       const crmLine = report.skipped ? '_CRM : mise à jour non configurée (' + t(report.skipped, 80) + ')_'
-        : failed.length ? '⚠️ _CRM : mise à jour incomplète (' + failed.map(([k, v]) => t(k, 30) + ' : ' + t(v, 60)).join(' · ') + ')_'
+        : failed.length ? '⚠️ _CRM : mise à jour incomplète (' + failed.map(([k, v]) => t(k, 30) + ' : ' + t(v, 90)).join(' · ') + ')_'
         : '✅ _CRM : contact, note et opportunité mis à jour_';
       text = briefMessage(b, crmLine);
     }
