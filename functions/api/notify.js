@@ -2,7 +2,7 @@
 // Server side of the two funnel events (nothing here depends on the visitor's browser reaching another site):
 //
 //   checkout        "Payer" clicked, just before the Payzone redirect
-//                   -> Google Chat message + payload forwarded to the CRM automation (CRM_WEBHOOK_URL, optional)
+//                   -> Google Chat message only (the CRM catches the payment by itself)
 //   brief_complete  the brief was submitted
 //                   -> the CRM is updated DIRECTLY through its API (contact fields, note, opportunity fields)
 //                   -> Google Chat message, with the result of the CRM update
@@ -11,7 +11,6 @@
 //   GOOGLE_CHAT_WEBHOOK_URL  (secret)  Google Chat space webhook
 //   GHL_PIT                  (secret)  CRM private integration token (scopes: contacts read/write, opportunities read/write)
 //   GHL_LOCATION_ID          sub-account id
-//   CRM_WEBHOOK_URL          (secret, optional) n8n production webhook, used for "checkout" only
 
 const OFFERS = {
   diag: { n: 1, name: 'Diagnostic', price: 990 },
@@ -182,7 +181,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!b || (b.event !== 'checkout' && b.event !== 'brief_complete')) return json({ ok: false }, 400);
   if (b.event === 'checkout' && !checkoutMessage(b)) return json({ ok: false }, 400);
 
-  const crmUrl = (env.CRM_WEBHOOK_URL || '').trim();
   const chatUrl = (env.GOOGLE_CHAT_WEBHOOK_URL || '').trim();
   const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body }).then(r => r.ok, () => false);
 
@@ -190,7 +188,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     let crm = null, text;
     if (b.event === 'checkout') {
       text = checkoutMessage(b);
-      if (crmUrl) crm = await post(crmUrl, raw);
     } else {
       const report = await updateCrm(env, b);
       crm = report;

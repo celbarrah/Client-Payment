@@ -30,8 +30,6 @@ scripts/build.mjs                                  build: copies the site to dis
 | `META_PIXEL_ID` | Plaintext | `1234567890` (several: `111,222`) | Meta pixel |
 | `GTM_ID` | Plaintext | `GTM-XXXXXXX` | Google Tag Manager |
 | `GOOGLE_TAG_ID` | Plaintext | `G-XXXXXXXXXX` | Google tag (leave empty if Google runs inside GTM) |
-| `CRM_WEBHOOK_URL` | **Secret** | `https://radouane.automatespot.com/webhook/plan2027` | n8n workflow (production URL). Called by the server function, so it still arrives while the visitor is being redirected and has no browser (CORS) problem. **Use this one.** |
-| `WEBHOOK_URL` | Plaintext | *(leave empty)* | Old way: the browser calls n8n directly. Setting both sends every lead twice. |
 | `WHATSAPP` | Plaintext | `2126XXXXXXXX` | Enables the "Une question ? WhatsApp" buttons |
 | `SITE_URL` | Plaintext | `https://plan.clientx.ai` | Canonical link of the pages |
 | `GHL_PIT` | **Secret** | the private integration token of the sub-account | The brief updates the CRM **directly through its API** (contact fields, note, opportunity fields): no n8n involved. Needs the scopes contacts (read + write) and opportunities (read + write). |
@@ -43,7 +41,6 @@ scripts/build.mjs                                  build: copies the site to dis
 
 ## After the first deployment
 - In both CRM payment links, set the redirect after payment to `https://<your-subdomain>/merci.html?offer=diag` (990 DH link) and `https://<your-subdomain>/merci.html?offer=plan` (2 490 DH link). The brief is reached only from the WhatsApp/e-mail template link, which carries the contact id: `https://<your-subdomain>/brief.html?cid={{contact.id}}&offer=diag&first_name={{contact.first_name}}&last_name={{contact.last_name}}&email={{contact.email}}&phone={{contact.phone}}` (use `offer=plan` in the 2 490 DH template).
-- In n8n, activate the workflow and use its **production** URL (`/webhook/…`, not `/webhook-test/…`).
 - In GTM, create *Custom event* triggers named `generate_lead`, `begin_checkout`, `purchase`, `schedule`.
   If Meta runs inside GTM leave `META_PIXEL_ID` empty (otherwise events count twice).
 
