@@ -30,16 +30,19 @@ scripts/build.mjs                                  build: copies the site to dis
 | `META_PIXEL_ID` | Plaintext | `1234567890` (several: `111,222`) | Meta pixel |
 | `GTM_ID` | Plaintext | `GTM-XXXXXXX` | Google Tag Manager |
 | `GOOGLE_TAG_ID` | Plaintext | `G-XXXXXXXXXX` | Google tag (leave empty if Google runs inside GTM) |
-| `WEBHOOK_URL` | Plaintext | `https://radouane.automatespot.com/webhook/plan2027` | n8n workflow that creates the contact in the CRM |
+| `CRM_WEBHOOK_URL` | **Secret** | `https://radouane.automatespot.com/webhook/plan2027` | n8n workflow (production URL). Called by the server function, so it still arrives while the visitor is being redirected and has no browser (CORS) problem. **Use this one.** |
+| `WEBHOOK_URL` | Plaintext | *(leave empty)* | Old way: the browser calls n8n directly. Setting both sends every lead twice. |
 | `WHATSAPP` | Plaintext | `2126XXXXXXXX` | Enables the "Une question ? WhatsApp" buttons |
 | `SITE_URL` | Plaintext | `https://plan.clientx.ai` | Canonical link of the pages |
-| `GOOGLE_CHAT_WEBHOOK_URL` | **Secret** | the Google Chat webhook link | Team notification when someone clicks "Payer" |
+| `GHL_PIT` | **Secret** | the private integration token of the sub-account | The brief updates the CRM **directly through its API** (contact fields, note, opportunity fields): no n8n involved. Needs the scopes contacts (read + write) and opportunities (read + write). |
+| `GHL_LOCATION_ID` | Plaintext | `sMBdtpAowNv22pz2kxma` | The sub-account the brief is written to. A contact id from another sub-account is refused. |
+| `GOOGLE_CHAT_WEBHOOK_URL` | **Secret** | the Google Chat webhook link | Team notification when someone clicks "Payer" and when a brief is submitted |
 
    Empty or missing variable = that feature is off. After any change: **Deployments → Retry deployment** (variables are read at build time), except `GOOGLE_CHAT_WEBHOOK_URL`, which is read at runtime.
 4. **Custom domains → Set up a custom domain** → enter the subdomain (for example `plan.clientx.ai`). Cloudflare shows a CNAME to add at the DNS provider of `clientx.ai`: add only that one record.
 
 ## After the first deployment
-- In both CRM payment links, set the redirect after payment to `https://<your-subdomain>/rdv.html?paid=1`.
+- In both CRM payment links, set the redirect after payment to `https://<your-subdomain>/merci.html?offer=diag` (990 DH link) and `https://<your-subdomain>/merci.html?offer=plan` (2 490 DH link). The brief is reached only from the WhatsApp/e-mail template link, which carries the contact id: `https://<your-subdomain>/brief.html?cid={{contact.id}}&offer=diag&first_name={{contact.first_name}}&last_name={{contact.last_name}}&email={{contact.email}}&phone={{contact.phone}}` (use `offer=plan` in the 2 490 DH template).
 - In n8n, activate the workflow and use its **production** URL (`/webhook/…`, not `/webhook-test/…`).
 - In GTM, create *Custom event* triggers named `generate_lead`, `begin_checkout`, `purchase`, `schedule`.
   If Meta runs inside GTM leave `META_PIXEL_ID` empty (otherwise events count twice).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0b0a">
+<meta name="theme-color" content="#f1f4f1"><meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>Choisir ma formule ClientX</title>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,8 +15,8 @@
 .co .lead{font-size:17px;margin-top:8px}
 .step{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:34px 0 14px}
 .plans{display:grid;gap:10px}
-.plan{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--line2);border-radius:22px;padding:20px;cursor:pointer;background:rgb(255 255 255/.03);transition:border-color .15s,background-color .15s}
-.plan:hover{border-color:rgb(255 255 255/.3)}
+.plan{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid var(--line2);border-radius:22px;padding:20px;cursor:pointer;background:#fff;transition:border-color .15s,background-color .15s}
+.plan:hover{border-color:rgb(10 10 10/.3)}
 .plan:has(input:checked){border-color:rgb(50 220 50/.7);background:rgb(50 220 50/.08);box-shadow:0 0 0 4px rgb(50 220 50/.12)}
 .plan:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .plan input{accent-color:var(--green);width:20px;height:20px;margin:2px 0 0}
@@ -32,7 +32,7 @@
 .paybtn{width:100%;margin-top:22px;min-height:60px;font-size:17px;background:var(--green);border-color:var(--green);color:var(--onbrand)}
 .paybtn:hover{opacity:1;background:#2bb82b}
 .secure{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
-.sum{position:sticky;top:96px;border:1px solid var(--line2);border-radius:28px;padding:28px;background:linear-gradient(180deg,rgb(255 255 255/.05),rgb(255 255 255/.015)),var(--soft);box-shadow:var(--float)}
+.sum{position:sticky;top:96px;border:1px solid var(--line2);border-radius:28px;padding:28px;background:var(--soft);box-shadow:var(--float)}
 @media(max-width:880px){.sum{position:static}}
 .sum table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
 .sum td{padding:9px 0;border-bottom:1px solid var(--line)}
@@ -47,14 +47,14 @@
 </head>
 <body class="pg">
 <header class="nav"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="ClientX"><img class="lw" src="img/logo-white.png" alt="" aria-hidden="true" width="152" height="32"></a>
+  <a class="brand" href="index.html" aria-label="ClientX"><img class="ld" src="img/logo.png" alt="ClientX" width="152" height="32"></a>
   <nav class="navlinks"><span class="small"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><path d="M5 9V7a5 5 0 0 1 10 0v2h1v9H4V9zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg> Paiement sécurisé</span></nav>
 </div></header>
 
 <main class="band"><form class="co" id="f" novalidate>
   <div>
     <h1>Choisissez votre <em class="acc">formule</em><span class="dot">.</span></h1>
-    <p class="lead">Deux minutes pour régler. Dès que votre paiement est reçu, vous recevez un message sur WhatsApp et par email avec le lien pour réserver votre créneau.</p>
+    <p class="lead">Deux minutes pour régler. Juste après, vous remplissez un court brief de 6 minutes, puis vous choisissez le créneau de votre séance.</p>
 
     <p class="step">1. Votre formule</p>
     <div class="plans" role="radiogroup" aria-label="Formule">
@@ -86,8 +86,8 @@
       <tr class="t"><td>Total TTC</td><td id="s-ttc"></td></tr>
     </tbody></table>
     <ol class="next">
-      <li><span class="n">1</span><div><b>Vous recevez la confirmation et le lien du calendrier</b><span>Sur WhatsApp et par email, dès que le paiement est reçu.</span></div></li>
-      <li><span class="n">2</span><div><b>Vous choisissez votre créneau</b><span>Une séance en visio, à l’heure qui vous convient.</span></div></li>
+      <li><span class="n">1</span><div><b>Vous remplissez votre brief</b><span>6 minutes, juste après le paiement : votre activité, vos chiffres, vos objectifs.</span></div></li>
+      <li><span class="n">2</span><div><b>Vous choisissez votre créneau</b><span>Dès le brief envoyé, en visio, à l’heure qui vous convient.</span></div></li>
       <li><span class="n">3</span><div><b>Votre consultant analyse votre situation</b><span>Pendant quelques jours, avant votre séance.</span></div></li>
       <li><span class="n">4</span><div><b>Il vous présente votre plan</b><span>En visio, au créneau que vous avez choisi.</span></div></li>
     </ol>
@@ -124,7 +124,7 @@
     CX.store.set('contact', contact); CX.store.set('offer', o.id); CX.store.set('order', order);
     $('pay').disabled = true; $('pay').textContent = 'Redirection vers le paiement…';
     CX.send('checkout', { order, contact }).then(() => {
-      const url = CX.CONFIG.payment[o.id];
+      const url = CX.payUrl(o.id, contact);
       if (CX.framed) { // aperçu dans un cadre : le paiement s'ouvre dans un nouvel onglet
         $('go-link').href = url; $('pay').hidden = true; $('go').hidden = false;
         $('msg').textContent = 'La page de paiement Payzone s’ouvre dans un nouvel onglet.'; return;

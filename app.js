@@ -10,6 +10,9 @@ window.CX = (function () {
     metaPixel: ENV.META_PIXEL_ID || '',
     gtm: ENV.GTM_ID || '',
     googleTag: ENV.GOOGLE_TAG_ID || '',
+    paymentParams: {         // nom du paramètre lu par le lien de paiement du CRM : { champ du site: paramètre dans l'URL }
+      first_name: 'firstName', last_name: 'lastName', email: 'email', phone: 'phone'
+    },
     payment: {               // liens de paiement Payzone (CRM ClientX.ma > Paiements > Liens de paiement)
       diag: 'https://link.clientx.ai/payment-link/6b0990b221a48a3872d29ce7', // Diagnostic, 990 DH TTC
       plan: 'https://link.clientx.ai/payment-link/6b098ffb906a8b62055da3aa'  // Diagnostic + Plan 90 jours, 2 490 DH TTC
@@ -39,8 +42,36 @@ window.CX = (function () {
   /* Identifiant du contact passé par le CRM dans le lien du brief : brief.html?cid={{contact.id}}.
      Gardé en mémoire de session : il survit au passage brief → calendrier. */
   const params = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(); } })();
+  /* Valeur lisible d'un paramètre d'URL (plusieurs noms possibles). Les champs de fusion non remplacés par le CRM, du type {{contact.email}}, sont ignorés. */
+  const qget = (...names) => { for (const k of names) { const v = (params.get(k) || '').trim(); if (v && v.indexOf('{{') < 0 && v.indexOf('%7B') < 0) return v.slice(0, 160); } return ''; };
+
+  /* Coordonnées reçues dans l'URL (lien du CRM) : mémorisées, elles complètent ou remplacent celles saisies sur la page de commande */
+  (function captureContact() {
+    try {
+      const first = qget('first_name', 'firstname', 'prenom', 'fname'), last = qget('last_name', 'lastname', 'nom', 'lname');
+      const name = (first + ' ' + last).trim() || qget('name', 'full_name', 'fullname');
+      const found = { name, email: qget('email', 'mail', 'e-mail'), whatsapp: qget('phone', 'whatsapp', 'tel', 'mobile'), company: qget('company', 'company_name', 'entreprise') };
+      const cur = store.get('contact') || {}, next = Object.assign({}, cur);
+      Object.keys(found).forEach(k => { if (found[k]) next[k] = found[k]; });
+      if (JSON.stringify(next) !== JSON.stringify(cur)) store.set('contact', next);
+      const of = qget('offer', 'formule');
+      if (of === 'diag' || of === 'plan') { store.set('offer', of); store.set('offer_url', of); }
+    } catch (e) {}
+  })();
+
+  /* Lien de paiement de la formule, avec les coordonnées du client déjà remplies */
+  function payUrl(offerId, contact) {
+    const base = CONFIG.payment[offerId]; if (!base) return '';
+    const c = contact || {}, names = String(c.name || '').trim().split(/\s+/).filter(Boolean);
+    const values = { first_name: names[0] || '', last_name: names.slice(1).join(' '), email: c.email || '', phone: c.whatsapp || '' };
+    const q = new URLSearchParams();
+    Object.keys(CONFIG.paymentParams).forEach(k => { if (CONFIG.paymentParams[k] && values[k]) q.set(CONFIG.paymentParams[k], values[k]); });
+    const s = q.toString();
+    return s ? base + (base.indexOf('?') >= 0 ? '&' : '?') + s : base;
+  }
+
   const ref = () => {
-    const fromUrl = params.get('cid') || params.get('ref') || '';
+    const fromUrl = qget('cid', 'contact_id', 'contactid', 'ref', 'id');
     try { if (fromUrl) sessionStorage.setItem('cx_cid', fromUrl); return fromUrl || sessionStorage.getItem('cx_cid') || ''; } catch (e) { return fromUrl; }
   };
 
@@ -122,16 +153,16 @@ window.CX = (function () {
   }
 
   /* Envoie un événement au webhook du CRM et, pour « checkout », une notification à l'équipe (Google Chat, via /api/notify :
-     l'URL secrète du Chat reste côté serveur). Résout au plus après 1,2 s : la page peut ensuite changer sans attendre. */
+     l'URL secrète du Chat reste côté serveur). Résout au plus après 1,8 s : la page peut ensuite changer sans attendre. */
   function send(event, data) {
     track(event, data && data.order ? data.order : undefined);
     const body = JSON.stringify(Object.assign({ event, source: 'clientx-plan-2027', at: new Date().toISOString(), page: location.href, referrer: store.get('referrer') || document.referrer || '', utm: attribution(), utm_first: store.get('utm_first') || {} }, data));
     const post = url => fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body }).catch(() => ({ failed: true }));
     const jobs = [];
     if (CONFIG.webhook) jobs.push(post(CONFIG.webhook)); else { try { console.warn('[ClientX] webhook vide : "' + event + '" non envoyé au CRM'); } catch (e) {} }
-    if (event === 'checkout' && CONFIG.notify) jobs.push(post(CONFIG.notify));
+    if ((event === 'checkout' || event === 'brief_complete') && CONFIG.notify) jobs.push(post(CONFIG.notify));
     if (!jobs.length) return Promise.resolve({ skipped: true });
-    return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(() => r({ timeout: true }), 1200))]);
+    return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(() => r({ timeout: true }), 1800))]);
   }
 
   const dh = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' DH';
@@ -147,5 +178,5 @@ window.CX = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  return { CONFIG, OFFERS, TVA, ht, store, send, track, dh, esc, framed, ref };
+  return { CONFIG, OFFERS, TVA, ht, store, send, track, dh, esc, framed, ref, payUrl };
 })();

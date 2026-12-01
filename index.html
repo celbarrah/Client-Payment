@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0b0a">
+<meta name="theme-color" content="#f1f4f1"><meta name="color-scheme" content="light">
 <title>Plan 2027 : une séance avec nos consultants | ClientX</title>
 <meta name="description" content="Pour la première fois, réservez une séance avec nos consultants : analyse de votre tunnel de vente, agents IA, plan d’acquisition 2027. Dès 990 DH TTC. Accès limité.">
 <link rel="canonical" href="https://clientx.ai/plan2027/">
@@ -34,7 +34,7 @@
 .book .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .book h3{font-size:1.35rem;margin-bottom:18px}
 .pick{display:grid;gap:10px}
-.pick a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-decoration:none;border:1px solid var(--line2);border-radius:18px;padding:16px 18px;background:rgb(255 255 255/.03);transition:border-color .15s,background-color .15s}
+.pick a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-decoration:none;border:1px solid var(--line2);border-radius:18px;padding:16px 18px;background:#fff;transition:border-color .15s,background-color .15s}
 .pick a:hover{border-color:var(--green);background:rgb(50 220 50/.07)}
 .pick a.rec{border-color:rgb(50 220 50/.55);background:rgb(50 220 50/.08)}
 .pick b{font-weight:600;font-size:16px;letter-spacing:-.01em}
@@ -51,7 +51,7 @@
 .brands .t{text-align:center;font-size:12px;color:var(--mute);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;padding-inline:16px}
 .marquee{overflow:hidden;margin-top:30px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .track{will-change:transform;display:flex;align-items:center;gap:64px;width:max-content;animation:scroll 70s linear infinite;padding-right:64px}
-.track img{width:auto;flex:none;filter:invert(1) grayscale(1);opacity:.55;transition:opacity .25s}
+.track img{width:auto;flex:none;filter:grayscale(1);opacity:.6;transition:opacity .25s}
 .track img:hover{opacity:1}
 .marquee:hover .track{animation-play-state:paused}
 @keyframes scroll{to{transform:translateX(-50%)}}
@@ -89,9 +89,9 @@
 
 /* pricing */
 .packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1000px;margin-inline:auto}
-.pack{position:relative;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:30px;padding:6px;background:var(--soft)}
-.pack .in{display:flex;flex-direction:column;gap:18px;flex:1;border-radius:24px;border:1px solid var(--line);padding:clamp(24px,3.4vw,38px);background:linear-gradient(180deg,rgb(255 255 255/.04),rgb(255 255 255/.01))}
-.pack.best{border-color:rgb(50 220 50/.55);background:#0e150e;box-shadow:0 0 0 1px rgb(50 220 50/.15),0 40px 100px -30px rgb(50 220 50/.35)}
+.pack{position:relative;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:30px;padding:6px;background:var(--soft2)}
+.pack .in{display:flex;flex-direction:column;gap:18px;flex:1;border-radius:24px;border:1px solid var(--line);padding:clamp(24px,3.4vw,38px);background:linear-gradient(180deg,#fff,rgb(255 255 255/.72))}
+.pack.best{border-color:rgb(50 220 50/.55);background:#dff5df;box-shadow:0 0 0 1px rgb(50 220 50/.15),0 40px 100px -30px rgb(50 220 50/.35)}
 .pack.best .in{background:linear-gradient(180deg,rgb(50 220 50/.13),rgb(50 220 50/.03));border-color:rgb(50 220 50/.25)}
 .pack.best::before{content:"";position:absolute;left:50%;top:-70px;width:70%;height:150px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(50 220 50/.5),transparent);pointer-events:none;z-index:0}
 .pack .in{position:relative;z-index:1}
@@ -117,15 +117,15 @@
 .team{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .team h2{margin:18px 0 18px}
 .team .txt p{color:var(--mute)}
-.iso{height:44px;width:auto;margin-top:26px;filter:invert(1);opacity:.75}
+.iso{height:44px;width:auto;margin-top:26px;opacity:.85}
 .photo{position:relative}
-.photo img{width:100%;height:auto;display:block;border-radius:28px;aspect-ratio:16/10;object-fit:cover;object-position:50% 30%;border:1px solid var(--line2);filter:saturate(.9) brightness(.92)}
+.photo img{width:100%;height:auto;display:block;border-radius:28px;aspect-ratio:16/10;object-fit:cover;object-position:50% 30%;border:1px solid var(--line2)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-52px 18px 0;position:relative}
 .stat{border-radius:20px;padding:18px 20px}
 .stat b{display:block;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:600;letter-spacing:-.05em;line-height:1.05;white-space:nowrap}
 .stat span{font-size:13.5px;display:block;margin-top:4px}
 .stat.g{background:var(--green);color:var(--onbrand);box-shadow:0 20px 50px -20px rgb(50 220 50/.6)}
-.stat.k{background:#121512;color:var(--ink);border:1px solid var(--line2)}
+.stat.k{background:#fff;color:var(--ink);border:1px solid var(--line2)}
 .stat.k span{color:var(--mute)}
 @media(max-width:860px){.team{grid-template-columns:minmax(0,1fr)}.stats{margin-inline:10px}}
 
@@ -154,7 +154,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 /* sticky call-to-action on phones */
 .sticky-cta{display:none}
 @media(max-width:760px){
-  .sticky-cta{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:space-between;white-space:nowrap;min-height:58px;font-size:16px;box-shadow:0 14px 40px rgb(0 0 0/.65);
+  .sticky-cta{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:space-between;white-space:nowrap;min-height:58px;font-size:16px;box-shadow:0 14px 36px rgb(10 10 10/.3);
     transform:translate3d(0,calc(100% + 28px),0);opacity:0;visibility:hidden;transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s linear .38s;will-change:transform}
   .sticky-cta.on{transform:translate3d(0,0,0);opacity:1;visibility:visible;transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s}
   .sticky-cta small{font-weight:500;opacity:.7;font-size:13px;margin-left:6px}
@@ -169,7 +169,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 </head>
 <body>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="ClientX"><img class="lw" src="img/logo-white.png" alt="ClientX" width="152" height="32"></a>
+  <a class="brand" href="index.html" aria-label="ClientX"><img class="ld" src="img/logo.png" alt="ClientX" width="152" height="32"></a>
   <nav class="navlinks"><a class="hide-m" href="#process">Comment ça marche</a><a class="hide-m" href="#formules">Formules</a><a class="hide-m" href="#faq">FAQ</a><a class="btn btn-g btn-s has-ar" href="reserver.html">Préparer mon plan<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></nav>
 </div></header>
 
@@ -210,7 +210,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
   <div class="sec-h"><span class="eyebrow mono">Le parcours</span><h2>Comment ça marche<span class="dot">.</span></h2></div>
   <ol class="how" style="list-style:none;margin:0;padding:0">
     <li class="st me"><span class="n">01</span><span class="t">Vous · 2 min</span><b>Vous choisissez votre formule</b><p>Et vous réglez en ligne.</p></li>
-    <li class="st me"><span class="n">02</span><span class="t">Vous · 1 min</span><b>Vous réservez votre créneau</b><p>Dès votre paiement reçu, un message vous arrive sur WhatsApp et par email avec le lien du calendrier.</p></li>
+    <li class="st me"><span class="n">02</span><span class="t">Vous · 6 min</span><b>Vous remplissez votre brief</b><p>Juste après le paiement : votre activité, vos chiffres, vos objectifs. Puis vous choisissez le créneau de votre séance.</p></li>
     <li class="st"><span class="n">03</span><span class="t">Nous · quelques jours</span><b>Nous auditons votre tunnel</b><p>Vos chiffres, vos fuites, et la place des agents IA.</p></li>
     <li class="st"><span class="n">04</span><span class="t">Nous · 60 à 90 min</span><b>Nous vous présentons votre plan</b><p>En visio, avec votre consultant.</p></li>
   </ol>
@@ -251,7 +251,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
   </div>
   <div class="assure">
     <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9V7a5 5 0 0 1 10 0v2h1v9H4V9zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Paiement sécurisé par carte</span>
-    <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Lien de réservation envoyé dès le paiement reçu</span>
+    <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Brief de 6 minutes juste après le paiement</span>
     <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Séance en visio, au créneau de votre choix</span>
   </div>
 </div></section>

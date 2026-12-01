@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0b0a">
+<meta name="theme-color" content="#f1f4f1"><meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>Votre brief ClientX</title>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,12 +45,13 @@
 </head>
 <body class="pg">
 <header class="nav"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="ClientX"><img class="lw" src="img/logo-white.png" alt="" aria-hidden="true" width="152" height="32"></a>
+  <a class="brand" href="index.html" aria-label="ClientX"><img class="ld" src="img/logo.png" alt="ClientX" width="152" height="32"></a>
   <nav class="navlinks"><span class="small hide-m">Brief confidentiel · 6 min</span></nav>
 </div></header>
 
 <main class="band"><div class="lay">
   <div>
+    <span class="eyebrow" id="paidnote" hidden style="margin-bottom:14px"></span>
     <h1>Votre brief</h1>
     <p class="lead">6 minutes pour que votre consultant prépare votre séance. Des ordres de grandeur suffisent. Vous choisirez votre créneau juste après.</p>
     <div class="prog" aria-hidden="true" style="margin-top:22px"><i id="bar"></i></div>
@@ -68,6 +69,16 @@
 {
   const $ = id => document.getElementById(id);
   CX.ref(); // garde ?cid= en mémoire de session (lien reçu sur WhatsApp)
+  // Retour de paiement : le lien Payzone redirige vers brief.html?paid=1. L'achat est compté une seule fois (même navigateur que la commande).
+  // Sur un autre appareil (lien reçu par le CRM), la commande n'est pas en mémoire : la formule vient de ?offer=diag|plan.
+  const offerParam = CX.store.get('offer_url');
+  let order0 = CX.store.get('order') || {};
+  if ((!order0.ttc || (offerParam && order0.offer !== offerParam)) && CX.OFFERS[offerParam]) order0 = { id: 'CX' + Date.now().toString(36).toUpperCase(), offer: offerParam, name: CX.OFFERS[offerParam].name, ttc: CX.OFFERS[offerParam].price, status: 'awaiting_payment' };
+  if (new URLSearchParams(location.search).get('paid') === '1') {
+    if (order0.ttc && order0.status !== 'paid') { order0.status = 'paid'; CX.store.set('order', order0); CX.track('purchase', order0); }
+    const first0 = ((CX.store.get('contact') || {}).name || '').split(' ')[0];
+    const note = $('paidnote'); note.textContent = (first0 ? 'Merci ' + first0 + ', votre' : 'Votre') + ' paiement est bien reçu.'; note.hidden = false;
+  }
   const R = (id, label, opts, extra) => Object.assign({ id, label, type: 'radio', opts, req: true }, extra || {});
   const SCREENS = [
     { id: 'entreprise', step: 'Entreprise', title: 'Votre entreprise', sub: 'Des ordres de grandeur suffisent.', fields: [
@@ -94,7 +105,7 @@
   ];
 
   const data = Object.assign({}, CX.store.get('brief') || {});
-  data.offer = (CX.store.get('order') || {}).offer || CX.store.get('offer') || 'plan';
+  data.offer = CX.store.get('offer_url') || (CX.store.get('order') || {}).offer || CX.store.get('offer') || '';
   let cur = Math.min(CX.store.get('brief_step') || 0, 2);
   const screens = () => SCREENS;
 
