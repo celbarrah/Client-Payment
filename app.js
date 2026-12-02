@@ -111,7 +111,8 @@ window.CX = (function () {
   const PIXELS = String(CONFIG.metaPixel).split(',').map(clean).filter(Boolean);
   const GTM = clean(CONFIG.gtm), GTAG = clean(CONFIG.googleTag);
   window.dataLayer = window.dataLayer || [];
-  if (PIXELS.length) {
+  const META_IN_PAGE = typeof window.fbq === 'function'; // pixel already written in the page <head>: use it, never start a second one
+  if (PIXELS.length && !META_IN_PAGE) {
     /* le stub met les événements en file d'attente : un Purchase déclenché au chargement n'est jamais perdu */
     const n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
     window._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
@@ -124,7 +125,7 @@ window.CX = (function () {
   if (GTM) window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
   function loadTags() {
     const add = src => { const el = document.createElement('script'); el.async = true; el.src = src; document.head.appendChild(el); };
-    if (PIXELS.length) add('https://connect.facebook.net/en_US/fbevents.js');
+    if (PIXELS.length && !META_IN_PAGE) add('https://connect.facebook.net/en_US/fbevents.js');
     if (GTM) add('https://www.googletagmanager.com/gtm.js?id=' + GTM);
     if (GTAG) add('https://www.googletagmanager.com/gtag/js?id=' + GTAG);
   }

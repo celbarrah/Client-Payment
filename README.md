@@ -57,3 +57,9 @@ Manual deployment without Git: `npm run deploy` (needs `npx wrangler login`).
 - After payment, the redirect (`merci.html?offer=...`) loads inside the pop-up and immediately takes over the whole window.
 - **Payzone logo:** `img/payzone.svg`, used in the order page header, under the pay button, in the payment pop-up and in the landing footer.
 - Favicon: `favicon.png` and `apple-touch-icon.png` (the ClientX X).
+
+## Ad tags (written in the code)
+Meta Pixel `1250950373673981` and LinkedIn Insight `10832177` are written in the `<head>` of every page (their `<noscript>` images right after `<body>`). Keep `META_PIXEL_ID` **empty** in Cloudflare: the pixel is already in the page, and the code never starts a second one even if the variable is filled by mistake. The site sends: Lead + InitiateCheckout when "Payer" is clicked, Purchase on the brief / thank-you pages, Schedule on a booking. LinkedIn only has the base tag (no conversion IDs yet).
+
+## Calendar version
+`calendar-version/` is a copy of the landing page without payment: the booking calendar is on the page. It is not published by this project (the build only copies the root pages). See its own README.
