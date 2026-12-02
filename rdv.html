@@ -6,20 +6,23 @@
 <meta name="theme-color" content="#f1f4f1"><meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>Choisir mon créneau ClientX</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <style>
-.box{max-width:860px;margin-inline:auto}
+.box{max-width:1180px;margin-inline:auto}
 .done{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .done span{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;border:1px solid var(--line2);border-radius:99px;padding:6px 12px 6px 8px}
 .done span i{width:20px;height:20px;border-radius:50%;background:var(--green);display:grid;place-items:center}
 .done span.now{border-color:var(--green)}
 .done span.now i{background:transparent;border:1.5px solid var(--green);color:var(--green);font-style:normal;font-size:11px;font-weight:700}
-.box h1{font-size:clamp(30px,4vw,44px);font-weight:600;letter-spacing:-.035em}
-.box .lead{margin-top:10px}
-.cal{margin-top:28px;border:1px solid var(--line2);border-radius:28px;overflow:hidden;min-height:640px;position:relative;background:var(--soft);padding:6px;box-shadow:var(--float)}
+.box h1{font-size:clamp(30px,4.4vw,56px);font-weight:600;letter-spacing:-.035em}
+.box .lead{margin-top:12px;font-size:clamp(16px,1.5vw,19px);max-width:70ch}
+.cal{margin-top:28px;border:1px solid var(--line2);border-radius:28px;overflow:hidden;position:relative;background:var(--soft);padding:6px;box-shadow:var(--float)}
 .cal iframe{border-radius:22px;background:#fff}
-.cal iframe{display:block;width:100%;height:720px;border:0}
+.cal iframe{display:block;width:100%;height:700px;border:0;overflow:hidden}
+@media(max-width:600px){.cal{margin-inline:-4px;padding:4px;border-radius:22px}.cal iframe{border-radius:18px}}
 .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:repeating-linear-gradient(45deg,transparent 0 14px,color-mix(in srgb,var(--line) 55%,transparent) 14px 15px)}
 .ph div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:26px 28px;max-width:420px}
 .ph b{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
@@ -79,8 +82,11 @@ if (window.__noBrief) location.replace('brief.html' + location.search);
       p.after(a);
     } else {
       const f = document.createElement('iframe');
-      f.src = url; f.title = 'Calendrier de réservation ClientX'; 
+      f.src = url; f.title = 'Calendrier de réservation ClientX';
+      // id in the form <widget id>_<number> + the CRM's form_embed.js: the frame then adapts its height to the calendar
+      f.id = CX.CONFIG.booking.split('/').pop().split('?')[0] + '_' + Date.now(); f.scrolling = 'no';
       cal.innerHTML = ''; cal.appendChild(f);
+      const sc = document.createElement('script'); sc.src = new URL(CX.CONFIG.booking).origin + '/js/form_embed.js'; document.body.appendChild(sc);
     }
   }
   // Événement Schedule quand le calendrier signale une réservation terminée

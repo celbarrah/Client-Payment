@@ -51,3 +51,9 @@ npm run dev        # builds, then serves dist/ + the function on http://localhos
 ```
 Local secret for the function: create `.dev.vars` containing `GOOGLE_CHAT_WEBHOOK_URL=...` (it is git-ignored).
 Manual deployment without Git: `npm run deploy` (needs `npx wrangler login`).
+
+## Order page
+- The page has no contact form: the client picks a formula, clicks **Payer**, and the payment page opens in a pop-up on the same page (an iframe of the CRM payment link, with a "open in a new tab" fallback). The client types name, e-mail and phone on the payment page itself.
+- After payment, the redirect (`merci.html?offer=...`) loads inside the pop-up and immediately takes over the whole window.
+- **Payzone logo:** `img/payzone.svg`, used in the order page header, under the pay button, in the payment pop-up and in the landing footer.
+- Favicon: `favicon.png` and `apple-touch-icon.png` (the ClientX X).

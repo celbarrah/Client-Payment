@@ -29,18 +29,16 @@ function checkoutMessage(b) {
   const offer = OFFERS[b.order && b.order.offer];
   if (!offer) return null;
   const c = b.contact || {}, u = b.utm || {};
+  const hasContact = ['name', 'company', 'whatsapp', 'email'].some(k => clean(c[k]));
   const src = [u.utm_source, u.utm_medium, u.utm_campaign].filter(Boolean).map(x => t(x, 60)).join(' / ');
   const lines = [
-    '*Nouveau lead Plan 2027 : formulaire envoyé, redirigé vers le paiement*', '',
+    hasContact ? '*Nouveau lead Plan 2027 : formulaire envoyé, redirigé vers le paiement*' : '*Plan 2027 : un client ouvre le paiement*', '',
     `*Formule :* Paiement ${offer.n} · ${offer.name}`,
-    `*Total :* ${dh(offer.price)}`, '',
-    `*Nom :* ${t(c.name)}`,
-    `*Entreprise :* ${t(c.company)}`,
-    `*WhatsApp :* ${t(c.whatsapp, 30)}`,
-    `*E-mail :* ${t(c.email, 100)}`,
+    `*Total :* ${dh(offer.price)}`,
   ];
-  if (src) lines.push(`*Source :* ${src}`);
-  lines.push('', '_Le paiement n’est pas encore confirmé : il apparaîtra dans le CRM une fois réglé._');
+  if (hasContact) lines.push('', `*Nom :* ${t(c.name)}`, `*Entreprise :* ${t(c.company)}`, `*WhatsApp :* ${t(c.whatsapp, 30)}`, `*E-mail :* ${t(c.email, 100)}`);
+  if (src) lines.push('', `*Source :* ${src}`);
+  lines.push('', hasContact ? '_Le paiement n’est pas encore confirmé : il apparaîtra dans le CRM une fois réglé._' : '_Ses coordonnées apparaîtront dans le CRM une fois le paiement réglé._');
   return lines.join('\n');
 }
 

@@ -13,7 +13,7 @@ mkdirSync(dist, { recursive: true });
 
 // 1. Static files: pages, styles, script, images, fonts, headers, robots. Nothing else is published.
 for (const f of readdirSync(root)) {
-  if (/\.html$/.test(f) || ["styles.css", "app.js", "_headers", "robots.txt"].includes(f)) cpSync(join(root, f), join(dist, f));
+  if (/\.html$/.test(f) || ["styles.css", "app.js", "_headers", "robots.txt", "favicon.png", "apple-touch-icon.png"].includes(f)) cpSync(join(root, f), join(dist, f));
 }
 for (const d of ["img", "fonts"]) if (existsSync(join(root, d))) cpSync(join(root, d), join(dist, d), { recursive: true });
 
