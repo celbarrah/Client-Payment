@@ -34,7 +34,7 @@ scripts/build.mjs                                  build: copies the site to dis
 | `SITE_URL` | Plaintext | `https://plan.clientx.ai` | Canonical link of the pages |
 | `GHL_PIT` | **Secret** | the private integration token of the sub-account | The brief updates the CRM **directly through its API** (contact fields, note, opportunity fields): no n8n involved. Needs the scopes contacts (read + write) and opportunities (read + write). |
 | `GHL_LOCATION_ID` | Plaintext | `sMBdtpAowNv22pz2kxma` | The sub-account the brief is written to. A contact id from another sub-account is refused. |
-| `GOOGLE_CHAT_WEBHOOK_URL` | **Secret** | the Google Chat webhook link | Team notification when someone clicks "Payer" and when a brief is submitted |
+| `GOOGLE_CHAT_WEBHOOK_URL` | **Secret** | the Google Chat webhook link | Team notification when a brief is submitted (with the result of the CRM update) |
 
    Empty or missing variable = that feature is off. After any change: **Deployments → Retry deployment** (variables are read at build time), except `GOOGLE_CHAT_WEBHOOK_URL`, which is read at runtime.
 4. **Custom domains → Set up a custom domain** → enter the subdomain (for example `plan.clientx.ai`). Cloudflare shows a CNAME to add at the DNS provider of `clientx.ai`: add only that one record.

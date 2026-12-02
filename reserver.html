@@ -179,7 +179,7 @@
     CX.store.set('offer', o.id); CX.store.set('order', order);
     const url = CX.payUrl(o.id, {});
     $('pay').disabled = true;
-    const sent = CX.send('checkout', { order }); // notification Chat + événements Meta / Google
+    CX.track('checkout', order); // événements Meta / Google uniquement : rien n'est envoyé à Google Chat ni à un webhook
     openPay(url);
   });
   addEventListener('pageshow', e => { if (e.persisted) { $('pay').disabled = false; render(); } });

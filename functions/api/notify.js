@@ -1,8 +1,7 @@
 // Cloudflare Pages Function: POST /api/notify
-// Server side of the two funnel events (nothing here depends on the visitor's browser reaching another site):
+// Server side of the brief event (nothing here depends on the visitor's browser reaching another site):
 //
-//   checkout        "Payer" clicked, just before the Payzone redirect
-//                   -> Google Chat message only (the CRM catches the payment by itself)
+//   ("Payer" sends nothing here: the CRM catches the payment by itself)
 //   brief_complete  the brief was submitted
 //                   -> the CRM is updated DIRECTLY through its API (contact fields, note, opportunity fields)
 //                   -> Google Chat message, with the result of the CRM update
@@ -25,23 +24,6 @@ const dh = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' DH TTC';
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 /* ------------------------------ Google Chat messages ------------------------------ */
-function checkoutMessage(b) {
-  const offer = OFFERS[b.order && b.order.offer];
-  if (!offer) return null;
-  const c = b.contact || {}, u = b.utm || {};
-  const hasContact = ['name', 'company', 'whatsapp', 'email'].some(k => clean(c[k]));
-  const src = [u.utm_source, u.utm_medium, u.utm_campaign].filter(Boolean).map(x => t(x, 60)).join(' / ');
-  const lines = [
-    hasContact ? '*Nouveau lead Plan 2027 : formulaire envoyé, redirigé vers le paiement*' : '*Plan 2027 : un client ouvre le paiement*', '',
-    `*Formule :* Paiement ${offer.n} · ${offer.name}`,
-    `*Total :* ${dh(offer.price)}`,
-  ];
-  if (hasContact) lines.push('', `*Nom :* ${t(c.name)}`, `*Entreprise :* ${t(c.company)}`, `*WhatsApp :* ${t(c.whatsapp, 30)}`, `*E-mail :* ${t(c.email, 100)}`);
-  if (src) lines.push('', `*Source :* ${src}`);
-  lines.push('', hasContact ? '_Le paiement n’est pas encore confirmé : il apparaîtra dans le CRM une fois réglé._' : '_Ses coordonnées apparaîtront dans le CRM une fois le paiement réglé._');
-  return lines.join('\n');
-}
-
 function briefMessage(b, crmLine) {
   const l = b.lead || {}, c = l.contact || {};
   const offer = OFFERS[l.offer];
@@ -194,25 +176,19 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (raw.length > 40000) return json({ ok: false }, 413);
   let b;
   try { b = JSON.parse(raw); } catch { return json({ ok: false }, 400); }
-  if (!b || (b.event !== 'checkout' && b.event !== 'brief_complete')) return json({ ok: false }, 400);
-  if (b.event === 'checkout' && !checkoutMessage(b)) return json({ ok: false }, 400);
+  if (!b || b.event !== 'brief_complete') return json({ ok: false }, 400);
 
   const chatUrl = (env.GOOGLE_CHAT_WEBHOOK_URL || '').trim();
   const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body }).then(r => r.ok, () => false);
 
   const work = (async () => {
-    let crm = null, text;
-    if (b.event === 'checkout') {
-      text = checkoutMessage(b);
-    } else {
-      const report = await updateCrm(env, b);
-      crm = report;
-      const failed = Object.entries(report).filter(([, v]) => v !== 'ok').map(([k, v]) => [k.replace(/_/g, ' '), /401|403/.test(v) ? v + ' : le token n’a pas cette permission' : v]);
-      const crmLine = report.skipped ? '_CRM : mise à jour non configurée (' + t(report.skipped, 80) + ')_'
-        : failed.length ? '⚠️ _CRM : mise à jour incomplète (' + failed.map(([k, v]) => t(k, 30) + ' : ' + t(v, 90)).join(' · ') + ')_'
-        : '✅ _CRM : contact, note et opportunité mis à jour_';
-      text = briefMessage(b, crmLine);
-    }
+    const report = await updateCrm(env, b);
+    const crm = report;
+    const failed = Object.entries(report).filter(([, v]) => v !== 'ok').map(([k, v]) => [k.replace(/_/g, ' '), /401|403/.test(v) ? v + ' : le token n’a pas cette permission' : v]);
+    const crmLine = report.skipped ? '_CRM : mise à jour non configurée (' + t(report.skipped, 80) + ')_'
+      : failed.length ? '⚠️ _CRM : mise à jour incomplète (' + failed.map(([k, v]) => t(k, 30) + ' : ' + t(v, 90)).join(' · ') + ')_'
+      : '✅ _CRM : contact, note et opportunité mis à jour_';
+    const text = briefMessage(b, crmLine);
     const chat = chatUrl ? await post(chatUrl, JSON.stringify({ text })) : null;
     return { ok: crm !== false && chat !== false, crm, chat };
   })();

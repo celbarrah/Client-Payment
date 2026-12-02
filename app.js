@@ -166,7 +166,7 @@ window.CX = (function () {
     const post = url => fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body }).catch(() => ({ failed: true }));
     const jobs = [];
     if (CONFIG.webhook) jobs.push(post(CONFIG.webhook)); else { try { console.warn('[ClientX] webhook vide : "' + event + '" non envoyé au CRM'); } catch (e) {} }
-    if ((event === 'checkout' || event === 'brief_complete') && CONFIG.notify) jobs.push(post(CONFIG.notify));
+    if (event === 'brief_complete' && CONFIG.notify) jobs.push(post(CONFIG.notify));
     if (!jobs.length) return Promise.resolve({ skipped: true });
     return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(() => r({ timeout: true }), 1800))]);
   }
