@@ -22,7 +22,7 @@ window.CX = (function () {
   /* Prix TTC (TVA 20 % comprise) : 990 TTC = 825 HT + 165 TVA. Une seule formule ; l'ancien code "diag" (liens WhatsApp / retour de paiement déjà envoyés) y mène aussi. */
   const OFFERS = {
     plan: { id: 'plan', name: 'Plan de croissance 2027', price: 990, listPrice: 2490, call: 'Séance de 90 min', delay: 'après 5 jours ouvrés d’analyse',
-      items: ['Analyse de votre tunnel et coût par client', 'Votre plan d’action sur 90 jours', 'Les agents IA à mettre en place, et dans quel ordre', 'Votre plan présenté en visio par votre consultant'] }
+      items: ['Analyse de votre tunnel et coût par client', 'Vos priorités et votre stratégie d’acquisition pour 2027', 'Les agents IA à mettre en place, et dans quel ordre', 'Votre plan présenté en visio par votre consultant'] }
   };
   Object.defineProperty(OFFERS, 'diag', { value: OFFERS.plan, enumerable: false });
   Object.defineProperty(CONFIG.payment, 'diag', { value: CONFIG.payment.plan, enumerable: false });
