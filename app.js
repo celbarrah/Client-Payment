@@ -150,5 +150,58 @@ window.CX = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  return { CONFIG, OFFERS, TVA, ht, store, send, track, dh, esc, framed, ref, oref, payUrl };
+
+  /* Paiement en fenêtre, depuis n'importe quelle page : un seul clic sur « Préparer mon plan » ouvre le paiement, sans page intermédiaire. */
+  function pay() {
+    const o = OFFERS.plan, ttc = o.price;
+    const order = { id: 'CX' + Date.now().toString(36).toUpperCase(), offer: o.id, name: o.name, ht: Math.round(ht(ttc)), ttc, method: 'card', status: 'awaiting_payment', at: new Date().toISOString() };
+    store.set('offer', o.id); store.set('order', order);
+    const url = payUrl(o.id, {});
+    if (!url) return false;
+    track('checkout', order);
+    let m = document.getElementById('pm');
+    if (!m) {
+      const st = document.createElement('style');
+      st.textContent = '.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}.modal-bg{position:absolute;inset:0;background:rgb(10 10 10/.55)}'
+        + '.modal-box{position:relative;display:flex;flex-direction:column;width:min(1080px,100%);height:min(94vh,1000px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 40px 100px -20px rgb(0 0 0/.55)}'
+        + '.modal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 14px 20px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}'
+        + '.modal-top .lockt{display:inline-flex;align-items:center;gap:8px}.modal-top .lockt svg{width:15px;height:15px;color:var(--green2)}.modal-top .pz img{height:20px;width:auto;display:block}.modal-top .pz{display:inline-flex;align-items:center}'
+        + '.modal-top .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}.modal-top .x:hover{background:var(--soft2)}'
+        + '.modal-body{position:relative;flex:1;min-height:0;background:#fff}.modal-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}'
+        + '.spin{position:absolute;inset:0;display:grid;place-items:center;align-content:center;justify-items:center;color:var(--mute);font-size:14px;pointer-events:none;z-index:1}'
+        + '.spin::before{content:"";width:34px;height:34px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--green2);animation:sp .8s linear infinite;margin-bottom:12px}@keyframes sp{to{transform:rotate(360deg)}}'
+        + '.modal-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);text-align:center}.modal-foot a{color:var(--green2);font-weight:600}'
+        + '@media(max-width:900px){.modal-box{width:min(680px,100%)}}@media(max-width:600px){.modal{padding:0}.modal-box{width:100%;height:100vh;height:100dvh;border-radius:0}}'
+        + '@media(max-width:700px){.modal-body{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.modal-body iframe{position:relative;inset:auto;display:block;width:100%;height:1040px;margin-top:-80px}.modal-body iframe.tall{height:1400px}.spin{inset:0 0 auto 0;height:60vh}}';
+      document.head.appendChild(st);
+      m = document.createElement('div'); m.className = 'modal'; m.id = 'pm'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'pm-t');
+      m.innerHTML = '<div class="modal-bg" data-close></div><div class="modal-box"><div class="modal-top"><span class="lockt" id="pm-t"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9V7a5 5 0 0 1 10 0v2h1v9H4V9zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Paiement sécurisé · <span class="pz"><img src="img/payzone.svg" alt="Payzone"></span></span><button type="button" class="x" data-close aria-label="Fermer">×</button></div>'
+        + '<div class="modal-body"><div class="spin" id="pm-spin">Chargement du paiement…</div><iframe id="pm-frame" title="Paiement sécurisé" allow="payment *" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+        + '<p class="modal-foot">Le paiement ne s’affiche pas ? <a id="pm-open" href="#" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a></p></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target.closest('[data-close]')) closePay(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) closePay(); });
+    }
+    const frame = document.getElementById('pm-frame'); let loads = 0;
+    window.__cxFocus = document.activeElement;
+    document.getElementById('pm-spin').hidden = false; document.getElementById('pm-open').href = url;
+    frame.classList.remove('tall');
+    frame.onload = () => { document.getElementById('pm-spin').hidden = true; if (++loads > 1) { frame.classList.add('tall'); frame.parentElement.scrollTop = 0; } };
+    frame.src = url; m.hidden = false; document.documentElement.style.overflow = 'hidden';
+    m.querySelector('.x').focus();
+    return true;
+  }
+  function closePay() {
+    const m = document.getElementById('pm'), frame = document.getElementById('pm-frame');
+    m.hidden = true; frame.onload = null; frame.src = 'about:blank'; document.documentElement.style.overflow = '';
+    if (window.__cxFocus && window.__cxFocus.focus) window.__cxFocus.focus();
+  }
+  /* Tout bouton portant data-pay ouvre le paiement ; son href (page de commande) reste le secours si le script ne tourne pas. */
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-pay]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && pay()) e.preventDefault();
+  });
+  addEventListener('pageshow', e => { if (e.persisted) { const m = document.getElementById('pm'); if (m && !m.hidden) closePay(); } });
+
+  return { CONFIG, OFFERS, pay, TVA, ht, store, send, track, dh, esc, framed, ref, oref, payUrl };
 })();
