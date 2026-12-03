@@ -177,11 +177,6 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 .cal{max-width:1180px;margin-inline:auto;border:1px solid var(--line2);border-radius:28px;overflow:hidden;position:relative;background:var(--soft);padding:6px;box-shadow:var(--float)}
 .cal iframe{display:block;width:100%;height:700px;border:0;overflow:hidden;border-radius:22px;background:#fff}
 .cal .ph{min-height:420px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;padding:24px}
-.done-box{max-width:760px;margin-inline:auto;text-align:center}
-.done-box .in{padding:clamp(32px,6vw,64px) clamp(20px,4vw,48px)}
-.done-box .tick{width:64px;height:64px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 22px;box-shadow:0 0 0 8px rgb(50 220 50/.15),0 20px 50px -10px rgb(50 220 50/.6)}
-.done-box h2{font-size:clamp(1.8rem,4vw,2.8rem)}
-.done-box p{color:var(--mute);margin:14px auto 0;max-width:46ch}
 @media(max-width:600px){.cal{padding:4px;border-radius:22px}.cal iframe{border-radius:18px}}
 </style>
 </head>
@@ -247,11 +242,6 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 <section class="band" id="rdv" style="padding-top:0"><div class="wrap">
   <div class="sec-h"><span class="eyebrow mono">Réservation</span><h2>Choisissez votre <em class="acc">créneau</em><span class="dot">.</span></h2><p>Sélectionnez la date et l’heure de votre séance en visio avec un consultant.</p></div>
   <div class="cal" id="cal"><div class="ph">Chargement du calendrier…</div></div>
-  <div class="bezel done-box" id="booked" hidden><div class="in">
-    <div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#04200a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h2>Votre rendez-vous est <em class="acc">confirmé</em><span class="dot">.</span></h2>
-    <p>Vous allez recevoir la confirmation et le lien de la visio par e-mail. À très vite.</p>
-  </div></div>
   <div class="assure">
     <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Séance en visio avec un consultant</span>
     <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Vous choisissez la date et l’heure</span>
@@ -340,15 +330,12 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
   new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { loadCal(); io.disconnect(); } }, { rootMargin: '900px 0px' }).observe(box);
   addEventListener('hashchange', loadCal);
 
-  // Conversion: the booking calendar reports a finished booking -> Lead + Schedule events, and a confirmation message on the page
+  // Conversion: when the calendar reports a finished booking, the visitor goes to the thank-you page (merci-rdv.html), which counts Lead + Schedule.
+  // Best practice: ALSO set that page as the calendar's redirect URL in the CRM, it does not depend on the widget message.
   addEventListener('message', e => {
     try {
       const d = typeof e.data === 'string' ? e.data : JSON.stringify(e.data);
-      if (!done && /booking-complete/i.test(d)) {
-        done = true; CX.track('booking');
-        cal.hidden = true; document.getElementById('booked').hidden = false;
-        document.getElementById('booked').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      if (!done && /booking-complete/i.test(d)) { done = true; location.href = 'merci-rdv.html'; } // the thank-you page counts the conversion
     } catch (_) {}
   });
 }

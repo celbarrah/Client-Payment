@@ -154,7 +154,7 @@ window.CX = (function () {
     (GA_EVENTS[event] || []).forEach(name => {
       const p = Object.assign({}, base);
       if (order) { p.items = [{ item_id: order.offer, item_name: order.name, price: order.ttc, quantity: 1 }]; if (name === 'purchase' && order.id) p.transaction_id = order.id; }
-      try { if (window.gtag) window.gtag('event', name, p); } catch (e) {}
+      try { if (window.gtag && GTAG) window.gtag('event', name, p); } catch (e) {}
       try { if (GTM) window.dataLayer.push(Object.assign({ event: name }, p)); } catch (e) {}
     });
   }

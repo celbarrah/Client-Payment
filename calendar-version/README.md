@@ -1,14 +1,25 @@
-# ClientX · Plan 2027 (calendar version)
+# clientx-plan-rdv · ClientX Plan 2027 (appointment landing page)
 
-Same landing page as the paid version, with **no payment**: the booking calendar sits on the page itself.
+Landing page that sells one thing: a booked appointment. No payment, no brief. The booking calendar (CRM "Consultation 1 h") is on the page.
 
-- `index.html` is the only live page. The booking calendar (CRM "Consultation 1 h") loads on the page when the visitor scrolls near it, and it receives the ad parameters (`utm_*`, `gclid`, `fbclid`) so the CRM keeps the source.
-- `_disabled/` holds the pages that are switched off here: `reserver.html`, `brief.html`, `rdv.html`, `merci.html` and the brief server function (`functions/api/notify.js`). Nothing in that folder is published (the build only copies the root pages). To bring a page back, move it to the root.
-- Conversion = a finished booking: Meta **Lead** + **Schedule**, Google/GTM `generate_lead` + `schedule`, and a confirmation message on the page. It relies on the calendar widget telling the page that the booking is done (message `booking-complete`): check it on the first real booking.
+## Pages
+- `index.html`: the landing page with the calendar (loads when the visitor scrolls near it, receives the ad parameters `utm_*`, `gclid`, `fbclid`).
+- `merci-rdv.html`: thank-you page for the appointment. It counts the conversion once per browser.
+- `_disabled/`: pages of the paid version (order page, brief, calendar page, payment thank-you, brief server function). Nothing in it is published.
 
-## Deploy (Cloudflare Pages)
-Build command `npm run build`, output directory `dist`, no root directory.
-Variables (all optional): `META_PIXEL_ID`, `GTM_ID`, `GOOGLE_TAG_ID`, `WHATSAPP`, `SITE_URL`. No secret and no server function are needed in this version.
+## Conversion
+A finished booking = Meta **Lead** + **Schedule**, Google / GTM `generate_lead` + `schedule`, fired on `merci-rdv.html`.
+In the CRM, set the calendar's redirect after booking to `https://<your-domain>/merci-rdv.html?first_name={{contact.first_name}}` (use the CRM's own merge field). The page also opens by itself if the calendar widget announces a booking (message `booking-complete`).
+
+## Deploy on Cloudflare Pages (not a Worker)
+| Field | Value |
+|---|---|
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | *(empty)* |
+
+Variables (all optional, plain text): `META_PIXEL_ID`, `GTM_ID`, `GOOGLE_TAG_ID`, `WHATSAPP`, `SITE_URL`. No secret and no server function are needed. Empty variable = that tool is off. Variables are read at build time: "Retry deployment" after a change.
 
 ```
 npm run build   # builds dist/

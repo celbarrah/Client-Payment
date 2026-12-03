@@ -59,6 +59,15 @@ b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
 s.parentNode.insertBefore(b, s);})(window.lintrk);
 </script>
 <!-- End LinkedIn Insight Tag -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18408309913"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18408309913');
+</script>
+<!-- End Google tag -->
 </head>
 <body class="pg">
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1250950373673981&ev=PageView&noscript=1" /><img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=10832177&fmt=gif" /></noscript>
@@ -94,7 +103,15 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
   const fromUrl = CX.store.get('offer_url');
   if ((!o.ttc || (fromUrl && o.offer !== fromUrl)) && CX.OFFERS[fromUrl]) o = { id: 'CX' + Date.now().toString(36).toUpperCase(), offer: fromUrl, name: CX.OFFERS[fromUrl].name, ttc: CX.OFFERS[fromUrl].price, method: 'card', status: 'awaiting_payment' };
   // Retour de Payzone après un paiement réussi : on marque la commande payée et on envoie l'événement Purchase une seule fois.
-  if (o.method === 'card' && o.status !== 'paid') { o.status = 'paid'; CX.store.set('order', o); CX.track('purchase', o); }
+  if (o.method === 'card' && o.status !== 'paid') { o.status = 'paid'; CX.store.set('order', o); CX.track('purchase', o);
+    // Google Ads conversion "Purchase": the amount and the order number follow the formula that was paid (990 or 2 490)
+    if (typeof gtag === 'function') gtag('event', 'conversion', {
+      'send_to': 'AW-18408309913/qPLmCPeQ88MdEJmJ4slE',
+      'value': o.ttc,
+      'currency': 'MAD',
+      'transaction_id': o.id
+    });
+  }
   const first = (c.name || '').split(' ')[0];
   $('t').textContent = 'Merci' + (first ? ' ' + first : '') + ', votre paiement est confirmé.';
   $('sub').textContent = (o.name ? 'Formule ' + o.name + '. ' : '') + 'Prochaine étape : ouvrez le message que nous vous envoyons pour remplir votre brief, puis choisir le créneau de votre séance.';
