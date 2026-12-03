@@ -169,13 +169,19 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 @media(max-width:700px){.hero .halo.a{width:380px;height:380px;right:-170px;top:-170px;opacity:.75}}
 @media(min-width:1000px){.hero .ctas{display:none}}
 @media(max-width:999px){
-  .hero .book,.hero .quote-mini{display:none}
-  .hero .ctas{display:grid;gap:12px;margin-top:22px}
-  .hero .ctas .btn{justify-content:space-between;width:100%}
-  .hero .limit{justify-content:center;text-align:center}
-  .hero .limit i{display:none}
+  /* phones & tablets: title, one sentence, then the price card with its single button (the card carries the price, so no second button above it) */
+  .hero .quote-mini,.hero .ctas{display:none}
+  .hero .book .top{flex-wrap:wrap;gap:8px 12px;margin-bottom:14px}
+  .hero .book .btn,.sticky-cta{font-size:15.5px}
+  .nav .btn{white-space:nowrap;font-size:14px;padding-inline:14px 6px}
+  .hero-grid{gap:22px}
   .hero .lead{margin-top:16px}
   .hero h1{margin-top:18px}
+  .hero .book .in{padding:18px}
+  .hero .pick a{padding:18px 16px 16px;gap:6px 14px}
+  .hero .pick .rb{top:-11px}
+  .hero .book .btn{margin-top:16px}
+  .hero .book .secure{margin-top:14px}
 }
 @media(max-width:999px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero h1 .stk{display:none}}
 .vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1000px;margin-inline:auto}
@@ -196,7 +202,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 <!-- End Google Tag Manager (noscript) -->
 <header class="nav"><div class="wrap">
   <a class="brand" href="index.html" aria-label="ClientX"><img class="ld" src="img/logo.png" alt="ClientX" width="152" height="32"></a>
-  <nav class="navlinks"><a class="hide-m" href="#process">Comment ça marche</a><a class="hide-m" href="#formules">Formules</a><a class="hide-m" href="#faq">FAQ</a><a class="btn btn-g btn-s has-ar" href="reserver.html" data-pay>Préparer mon plan<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></nav>
+  <nav class="navlinks"><a class="hide-m" href="#process">Comment ça marche</a><a class="hide-m" href="#formules">Formules</a><a class="hide-m" href="#faq">FAQ</a><a class="btn btn-g btn-s has-ar" href="reserver.html" data-pay>Obtenir mon plan 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></nav>
 </div></header>
 
 <main>
@@ -207,7 +213,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
       <h1><span class="l">Pour la première fois,</span><span class="l">nos <span class="hl"><i></i>consultants<b></b></span></span><span class="l">ouvrent leur <em class="acc">agenda</em><span class="dot">.</span><span class="sticker stk">Accès limité</span></span></h1>
       <p class="lead">Ils auditent votre tunnel de vente, placent les agents IA là où ils vous font gagner des clients, et construisent votre plan 2027.</p>
       <div class="ctas">
-        <a class="btn btn-g btn-lg has-ar" href="reserver.html" data-pay>Préparer mon plan 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn btn-g btn-lg has-ar" href="reserver.html" data-pay>Obtenir mon plan de croissance 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <span class="limit"><i></i>990 DH TTC au lieu de 2 490 DH · paiement sécurisé</span>
       </div>
       <div class="quote-mini"><img src="img/joris.webp" alt="Joris Blot" width="52" height="52" fetchpriority="high"><div><q>« Ici, l’intuition s’arrête là où commence la data. »</q><span>Joris Blot, co-fondateur, ClientX</span></div></div>
@@ -215,12 +221,12 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
 
     <div class="bezel book" id="reserver">
       <div class="in">
-        <div class="top"><span class="label">Votre séance</span><span class="tag">Places limitées</span></div>
+        <div class="top"><span class="label">Audit stratégique + Plan d’action 2027</span><span class="tag">Créneaux très limités</span></div>
         <div class="pick">
-          <a class="rec" href="reserver.html" data-pay><span class="rb">Prix de lancement · jusqu’au 31/12</span><b>Plan de croissance 2027</b><small>Audit de votre tunnel + plan d’action sur 90 jours</small><span class="pr"><s class="was">2 490 DH</s>990 DH<em>TTC</em></span></a>
+          <a class="rec" href="reserver.html" data-pay><b>Plan de croissance 2027</b><small>Audit de votre tunnel + plan d’action sur 90 jours</small><span class="pr"><s class="was">2 490 DH</s>990 DH<em>TTC</em></span></a>
         </div>
-        <a class="btn btn-g btn-lg btn-block has-ar" href="reserver.html" data-pay style="justify-content:space-between">Préparer mon plan 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-        <p class="secure"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9V7a5 5 0 0 1 10 0v2h1v9H4V9zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Paiement sécurisé par carte · 2 minutes</p>
+        <a class="btn btn-g btn-lg btn-block has-ar" href="reserver.html" data-pay style="justify-content:space-between">Obtenir mon plan de croissance 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <p class="secure"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9V7a5 5 0 0 1 10 0v2h1v9H4V9zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>Paiement sécurisé par carte</p>
       </div>
     </div>
   </div>
@@ -229,17 +235,6 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
     <div class="marquee"><div class="track"><img src="img/c-renault.png" style="height:52px" width="48" height="56" decoding="async" alt="Renault Trucks" loading="lazy"><img src="img/c-peugeot.png" style="height:43px" width="107" height="56" decoding="async" alt="Peugeot" loading="lazy"><img src="img/c-inwi.png" style="height:30px" width="209" height="56" decoding="async" alt="inwi" loading="lazy"><img src="img/c-ocp.png" style="height:44px" width="100" height="56" decoding="async" alt="OCP" loading="lazy"><img src="img/c-gsk.png" style="height:38px" width="138" height="56" decoding="async" alt="GSK" loading="lazy"><img src="img/c-bayer.png" style="height:38px" width="138" height="56" decoding="async" alt="Bayer" loading="lazy"><img src="img/c-barry.png" style="height:34px" width="172" height="56" decoding="async" alt="Barry Callebaut" loading="lazy"><img src="img/c-volvo.png" style="height:44px" width="101" height="56" decoding="async" alt="Volvo" loading="lazy"><img src="img/c-tanger-med.png" style="height:38px" width="136" height="56" decoding="async" alt="Tanger Med" loading="lazy"><img src="img/c-cnss.png" style="height:43px" width="107" height="56" decoding="async" alt="CNSS" loading="lazy"><img src="img/c-auto-hall.png" style="height:41px" width="116" height="56" decoding="async" alt="Auto Hall" loading="lazy"><img src="img/c-addoha.png" style="height:42px" width="112" height="56" decoding="async" alt="Groupe Addoha" loading="lazy"><img src="img/c-maserati.png" style="height:38px" width="138" height="56" decoding="async" alt="Maserati" loading="lazy"><img src="img/c-jaguar.png" style="height:39px" width="131" height="56" decoding="async" alt="Jaguar" loading="lazy"><img src="img/c-land-rover.png" style="height:43px" width="107" height="56" decoding="async" alt="Land Rover" loading="lazy"><img src="img/c-chronopost.png" style="height:52px" width="65" height="56" decoding="async" alt="Chronopost" loading="lazy"><img src="img/c-panzani.png" style="height:38px" width="136" height="56" decoding="async" alt="Panzani" loading="lazy"><img src="img/c-honoris.png" style="height:36px" width="154" height="56" decoding="async" alt="Honoris United Universities" loading="lazy"><img src="img/c-cimr.png" style="height:38px" width="136" height="56" decoding="async" alt="CIMR" loading="lazy"><img src="img/c-menara.png" style="height:36px" width="148" height="56" decoding="async" alt="Menara" loading="lazy"><img src="img/c-renault.png" style="height:52px" width="48" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-peugeot.png" style="height:43px" width="107" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-inwi.png" style="height:30px" width="209" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-ocp.png" style="height:44px" width="100" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-gsk.png" style="height:38px" width="138" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-bayer.png" style="height:38px" width="138" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-barry.png" style="height:34px" width="172" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-volvo.png" style="height:44px" width="101" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-tanger-med.png" style="height:38px" width="136" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-cnss.png" style="height:43px" width="107" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-auto-hall.png" style="height:41px" width="116" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-addoha.png" style="height:42px" width="112" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-maserati.png" style="height:38px" width="138" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-jaguar.png" style="height:39px" width="131" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-land-rover.png" style="height:43px" width="107" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-chronopost.png" style="height:52px" width="65" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-panzani.png" style="height:38px" width="136" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-honoris.png" style="height:36px" width="154" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-cimr.png" style="height:38px" width="136" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"><img src="img/c-menara.png" style="height:36px" width="148" height="56" decoding="async" alt="" aria-hidden="true" loading="lazy"></div></div>
   </div>
 </section>
-
-<section class="band" id="videos" style="padding-top:clamp(40px,6vw,80px)"><div class="wrap">
-  <div class="sec-h"><span class="eyebrow mono">En vidéo</span><h2>Mehdi et Radouane vous présentent <em class="acc">le plan</em><span class="dot">.</span></h2></div>
-  <div class="vids">
-    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307486/M01_i1ozo2.mp4" aria-label="Lire la vidéo de Mehdi"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307486/M01_i1ozo2.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Mehdi</span></button>
-    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307463/R01_lgitju.mp4" aria-label="Lire la vidéo de Radouane"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307463/R01_lgitju.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Radouane</span></button>
-    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307481/M02_hjyrom.mp4" aria-label="Lire la vidéo de Mehdi"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307481/M02_hjyrom.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Mehdi</span></button>
-    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307462/R02_ttreg1.mp4" aria-label="Lire la vidéo de Radouane"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307462/R02_ttreg1.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Radouane</span></button>
-  </div>
-</div></section>
-
 <section class="band" id="process" style="padding-top:clamp(40px,6vw,80px)"><div class="wrap">
   <div class="sec-h"><span class="eyebrow mono">Le parcours</span><h2>Comment ça marche<span class="dot">.</span></h2></div>
   <ol class="how" style="list-style:none;margin:0;padding:0">
@@ -248,6 +243,17 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
     <li class="st"><span class="n">03</span><span class="t">Nous · 5 jours ouvrés</span><b>Nous auditons votre tunnel</b><p>Vos chiffres, vos fuites, et la place des agents IA.</p></li>
     <li class="st"><span class="n">04</span><span class="t">Nous · 90 min</span><b>Nous vous présentons votre plan</b><p>En visio, avec votre consultant.</p></li>
   </ol>
+</div></section>
+
+<section class="band" id="videos" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><span class="eyebrow mono">Le mot de nos consultants</span><h2>Pourquoi préparer 2027 <em class="acc">dès maintenant</em><span class="dot">.</span></h2><p>En quelques minutes, Mehdi et Radouane vous expliquent ce que vous gagnez à préparer 2027 avec ClientX, et comment la séance se déroule.</p></div>
+  <div class="vids">
+    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307486/M01_i1ozo2.mp4" aria-label="Lire la vidéo de Mehdi"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307486/M01_i1ozo2.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Mehdi</span></button>
+    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307463/R01_lgitju.mp4" aria-label="Lire la vidéo de Radouane"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307463/R01_lgitju.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Radouane</span></button>
+    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307481/M02_hjyrom.mp4" aria-label="Lire la vidéo de Mehdi"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307481/M02_hjyrom.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Mehdi</span></button>
+    <button type="button" class="vid" data-src="https://res.cloudinary.com/drn1zdkwa/video/upload/q_auto,w_720/v1796307462/R02_ttreg1.mp4" aria-label="Lire la vidéo de Radouane"><img src="https://res.cloudinary.com/drn1zdkwa/video/upload/so_1,w_540,c_limit,q_auto/v1796307462/R02_ttreg1.jpg" alt="" width="270" height="480" loading="lazy" decoding="async"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="nm">Radouane</span></button>
+  </div>
+  <div class="vcta" style="display:flex;justify-content:center;margin-top:28px"><a class="btn btn-g btn-lg has-ar" href="reserver.html" data-pay>Obtenir mon plan de croissance 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -269,7 +275,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
         <div class="price">990<span>DH</span><small>TTC</small><s class="was-p">2 490 DH</s></div>
         <p class="ht">825 DH HT + 165 DH de TVA · Jusqu’au 31 décembre</p>
         <ul><li>Analyse de votre tunnel et coût par client</li><li>Votre plan d’action sur 90 jours</li><li>Les agents IA à mettre en place, et dans quel ordre</li><li>Votre plan présenté en visio par votre consultant</li></ul>
-        <div class="cta"><a class="btn btn-g btn-lg btn-block has-ar" href="reserver.html" data-pay style="justify-content:space-between">Préparer mon plan 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+        <div class="cta"><a class="btn btn-g btn-lg btn-block has-ar" href="reserver.html" data-pay style="justify-content:space-between">Obtenir mon plan de croissance 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
       </div>
     </div>
   </div>
@@ -310,7 +316,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
     <span class="eyebrow mono" style="position:relative">Quelques places chaque semaine</span>
     <h2 style="margin-top:22px">L’accès est <em class="acc">limité</em><span class="dot">.</span></h2>
     <p>Quelques places sont ouvertes chaque semaine.</p>
-    <a class="btn btn-g btn-lg has-ar" href="reserver.html" data-pay>Préparer mon plan 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="btn btn-g btn-lg has-ar" href="reserver.html" data-pay>Obtenir mon plan de croissance 2027<span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   </div></div>
 </div></section>
 </main>
@@ -320,7 +326,7 @@ details p{padding:0 40px 22px 0;color:var(--mute);max-width:62ch}
   <span style="display:inline-flex;align-items:center;gap:8px">Paiement sécurisé par <img src="img/payzone.svg" alt="Payzone" style="height:18px;width:auto;display:block"></span>
   <a data-wa href="#">Une question ? WhatsApp</a>
 </div></footer>
-<a class="btn btn-g btn-lg has-ar sticky-cta" id="sticky" href="reserver.html" data-pay aria-hidden="true" tabindex="-1"><span>Préparer mon plan 2027<small>990 DH</small></span><span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+<a class="btn btn-g btn-lg has-ar sticky-cta" id="sticky" href="reserver.html" data-pay aria-hidden="true" tabindex="-1"><span>Obtenir mon plan de croissance 2027</span><span class="ar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 <script src="env.js"></script>
 <script src="app.js"></script>
 <script>
