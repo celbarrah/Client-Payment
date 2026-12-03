@@ -12,8 +12,8 @@
 //   GHL_LOCATION_ID          sub-account id
 
 const OFFERS = {
-  diag: { n: 1, name: 'Diagnostic', price: 990 },
-  plan: { n: 2, name: 'Diagnostic + Plan 90 jours', price: 2490 },
+  plan: { name: 'Plan de croissance 2027', price: 990 },
+  diag: { name: 'Plan de croissance 2027', price: 990 }, // ancien code (liens déjà envoyés)
 };
 const REVENUE_OPTIONS = ['< 1 M DH', '1 à 5 M DH', '5 à 20 M DH', '20 à 100 M DH', '> 100 M DH'];
 
@@ -30,7 +30,7 @@ function briefMessage(b, crmLine) {
   const tags = Array.isArray(l.tags) ? l.tags.map(x => t(x, 30)).join(', ') : '—';
   const lines = [
     '*Brief Plan 2027 rempli : le client choisit son créneau*', '',
-    `*Formule :* ${offer ? `Paiement ${offer.n} · ${offer.name} (${dh(offer.price)})` : 'non précisée'}`,
+    `*Formule :* ${offer ? `${offer.name} (${dh(offer.price)})` : 'non précisée'}`,
     `*Nom :* ${t(c.name)}`,
     `*Entreprise :* ${t(c.company)}`,
     `*WhatsApp :* ${t(c.whatsapp, 30)}`,

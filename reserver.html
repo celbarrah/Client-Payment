@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f1f4f1"><meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
-<title>Choisir ma formule ClientX</title>
+<title>Plan de croissance 2027 | ClientX</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,6 +25,7 @@
 .plan .d{font-size:14px;color:var(--mute);margin-top:3px}
 .plan .p{font-size:22px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;text-align:right}
 .plan .p small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.plan .was{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute);margin-bottom:4px}
 .plan .rec{position:absolute;top:-11px;right:18px;background:var(--green);color:var(--onbrand);font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:99px}
 .paybtn{width:100%;margin-top:24px;min-height:60px;font-size:17px;background:var(--green);border-color:var(--green);color:var(--onbrand)}
 .paybtn:hover{opacity:1;background:#43ec43}
@@ -124,12 +125,11 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 
 <main class="band"><form class="co" id="f" novalidate>
   <div>
-    <h1>Choisissez votre <em class="acc">formule</em><span class="dot">.</span></h1>
-    <p class="lead">Choisissez, puis payez par carte en deux minutes. Juste après, vous remplissez un court brief de 6 minutes, puis vous choisissez le créneau de votre séance.</p>
+    <h1>Votre plan de croissance <em class="acc">2027</em><span class="dot">.</span></h1>
+    <p class="lead">Payez par carte en deux minutes. Juste après, vous remplissez un court brief de 6 minutes, puis vous choisissez le créneau de votre séance.</p>
 
     <div class="plans" role="radiogroup" aria-label="Formule">
-      <label class="plan"><input type="radio" name="offer" value="diag"><div><b>Diagnostic</b><p class="d">Audit de votre tunnel, votre coût par client, vos 3 priorités. Séance de 60 min.</p></div><div class="p">990 DH<small>TTC</small></div></label>
-      <label class="plan"><span class="rec">Recommandé</span><input type="radio" name="offer" value="plan"><div><b>Diagnostic + Plan 90 jours</b><p class="d">Tout le diagnostic, votre plan d’action sur 90 jours et les agents IA à mettre en place. Séance de 90 min.</p></div><div class="p">2 490 DH<small>TTC</small></div></label>
+      <label class="plan"><span class="rec">Prix de lancement</span><input type="radio" name="offer" value="plan" checked><div><b>Plan de croissance 2027</b><p class="d">Audit de votre tunnel, votre coût par client, votre plan d’action sur 90 jours et les agents IA à mettre en place, présentés en visio par votre consultant.</p></div><div class="p"><s class="was">2 490 DH</s>990 DH<small>TTC · jusqu’au 31/12</small></div></label>
     </div>
 
     <button class="btn paybtn" id="pay" type="submit">Payer</button>
@@ -146,7 +146,7 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
     <ol class="next">
       <li><span class="n">1</span><div><b>Vous remplissez votre brief</b><span>6 minutes, juste après le paiement : votre activité, vos chiffres, vos objectifs.</span></div></li>
       <li><span class="n">2</span><div><b>Vous choisissez votre créneau</b><span>Dès le brief envoyé, en visio, à l’heure qui vous convient.</span></div></li>
-      <li><span class="n">3</span><div><b>Votre consultant analyse votre situation</b><span>Pendant quelques jours, avant votre séance.</span></div></li>
+      <li><span class="n">3</span><div><b>Votre consultant analyse votre situation</b><span>Pendant 5 jours ouvrés, avant votre séance.</span></div></li>
       <li><span class="n">4</span><div><b>Il vous présente votre plan</b><span>En visio, au créneau que vous avez choisi.</span></div></li>
     </ol>
   </aside>
@@ -174,7 +174,7 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 {
   const $ = id => document.getElementById(id);
   const h = location.hash.slice(1);
-  const offer0 = (h === 'diag' || h === 'plan') ? h : (CX.store.get('offer') || 'plan');
+  const offer0 = 'plan'; // une seule formule
   document.querySelector('[name=offer][value=' + offer0 + ']').checked = true;
   const cur = () => CX.OFFERS[document.querySelector('[name=offer]:checked').value];
 

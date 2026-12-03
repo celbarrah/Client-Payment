@@ -13,20 +13,19 @@ window.CX = (function () {
     paymentParams: {         // nom du paramètre lu par le lien de paiement du CRM : { champ du site: paramètre dans l'URL }
       first_name: 'firstName', last_name: 'lastName', email: 'email', phone: 'phone'
     },
-    payment: {               // liens de paiement Payzone (CRM ClientX.ma > Paiements > Liens de paiement)
-      diag: 'https://link.clientx.ai/payment-link/6b0990b221a48a3872d29ce7', // Diagnostic, 990 DH TTC
-      plan: 'https://link.clientx.ai/payment-link/6b098ffb906a8b62055da3aa'  // Diagnostic + Plan 90 jours, 2 490 DH TTC
+    payment: {               // lien de paiement Payzone (CRM ClientX.ma > Paiements > Liens de paiement)
+      plan: 'https://link.clientx.ai/payment-link/6b0990b221a48a3872d29ce7' // Plan de croissance 2027, 990 DH TTC
     },
     booking: 'https://link.clientx.ai/widget/booking/7RrLp1LUYbmUYBpxZ2dw' // calendrier « Consultation 1 h » (Reda et Younes)
   };
 
-  /* Prix TTC (TVA 20 % comprise). Le HT est calculé : 990 TTC = 825 HT, 2 490 TTC = 2 075 HT. */
+  /* Prix TTC (TVA 20 % comprise) : 990 TTC = 825 HT + 165 TVA. Une seule formule ; l'ancien code "diag" (liens WhatsApp / retour de paiement déjà envoyés) y mène aussi. */
   const OFFERS = {
-    diag: { id: 'diag', name: 'Diagnostic', price: 990, call: 'Séance de 60 min', delay: 'après quelques jours d’analyse',
-      items: ['Analyse de votre tunnel de vente', 'Votre coût par client, canal par canal', 'Vos 3 priorités, chiffrées', 'Séance de 60 min avec un consultant'] },
-    plan: { id: 'plan', name: 'Diagnostic + Plan 90 jours', price: 2490, call: 'Séance de 90 min', delay: 'après quelques jours d’analyse',
-      items: ['Tout le diagnostic', 'Votre plan d’action sur 90 jours', 'Les agents IA à mettre en place, et dans quel ordre', 'Séance de 90 min avec un consultant'] }
+    plan: { id: 'plan', name: 'Plan de croissance 2027', price: 990, listPrice: 2490, call: 'Séance de 90 min', delay: 'après 5 jours ouvrés d’analyse',
+      items: ['Analyse de votre tunnel et coût par client', 'Votre plan d’action sur 90 jours', 'Les agents IA à mettre en place, et dans quel ordre', 'Votre plan présenté en visio par votre consultant'] }
   };
+  Object.defineProperty(OFFERS, 'diag', { value: OFFERS.plan, enumerable: false });
+  Object.defineProperty(CONFIG.payment, 'diag', { value: CONFIG.payment.plan, enumerable: false });
   const TVA = 0.2;
   const ht = ttc => ttc / (1 + TVA);
 
@@ -55,7 +54,7 @@ window.CX = (function () {
       Object.keys(found).forEach(k => { if (found[k]) next[k] = found[k]; });
       if (JSON.stringify(next) !== JSON.stringify(cur)) store.set('contact', next);
       const of = qget('offer', 'formule');
-      if (of === 'diag' || of === 'plan') { store.set('offer', of); store.set('offer_url', of); }
+      if (of === 'diag' || of === 'plan') { store.set('offer', 'plan'); store.set('offer_url', 'plan'); }
     } catch (e) {}
   })();
 
