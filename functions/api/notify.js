@@ -3,13 +3,12 @@
 //
 //   ("Payer" sends nothing here: the CRM catches the payment by itself)
 //   brief_complete  the brief was submitted
-//                   -> the CRM is updated DIRECTLY through its API (contact fields, note, opportunity fields)
-//                   -> Google Chat message, with the result of the CRM update
+//                   -> Google Chat message
+//                   (the CRM gets the brief from the page through its inbound webhook, WEBHOOK_URL in env.js: no CRM token is used here)
 //
-// Secrets and settings live ONLY in the Pages environment:
+// Settings live in the Pages environment:
 //   GOOGLE_CHAT_WEBHOOK_URL  (secret)  Google Chat space webhook
-//   GHL_PIT                  (secret)  CRM private integration token (scopes: contacts read/write, opportunities read/write)
-//   GHL_LOCATION_ID          sub-account id
+// updateCrm() below is the old direct-API path (GHL_PIT) and is no longer called.
 
 const OFFERS = {
   plan: { name: 'Plan de croissance 2027', price: 990 },
@@ -182,12 +181,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body }).then(r => r.ok, () => false);
 
   const work = (async () => {
-    const report = await updateCrm(env, b);
-    const crm = report;
-    const failed = Object.entries(report).filter(([, v]) => v !== 'ok').map(([k, v]) => [k.replace(/_/g, ' '), /401|403/.test(v) ? v + ' : le token n’a pas cette permission' : v]);
-    const crmLine = report.skipped ? '_CRM : mise à jour non configurée (' + t(report.skipped, 80) + ')_'
-      : failed.length ? '⚠️ _CRM : mise à jour incomplète (' + failed.map(([k, v]) => t(k, 30) + ' : ' + t(v, 90)).join(' · ') + ')_'
-      : '✅ _CRM : contact, note et opportunité mis à jour_';
+    // The CRM is updated by the page itself through the inbound webhook (WEBHOOK_URL): no private token, no CRM API call here.
+    const crm = { via: 'webhook' };
+    const crmLine = '_CRM : mis à jour par le webhook (workflow « Brief »)_';
     const text = briefMessage(b, crmLine);
     const chat = chatUrl ? await post(chatUrl, JSON.stringify({ text })) : null;
     return { ok: crm !== false && chat !== false, crm, chat };

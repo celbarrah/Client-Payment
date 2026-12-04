@@ -221,10 +221,11 @@
     if (cur < list.length - 1) { cur++; CX.store.set('brief_step', cur); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const q = scoreLead(data);
     const contact = CX.store.get('contact') || {};
-    const lead = Object.assign({}, data, { ref: CX.ref(), oid: CX.oref(), contact, leadScore: q.score, tags: q.tags, submittedAt: new Date().toISOString() }); // ref = identifiant du contact CRM (brief.html?cid=…)
+    const names = String(contact.name || '').trim().split(/\s+/).filter(Boolean); // même forme que la LP Reserver : lead.first_name / last_name / email / phone / company
+    const lead = Object.assign({ first_name: contact.first || names[0] || '', last_name: contact.last || names.slice(1).join(' '), email: contact.email || '', phone: contact.whatsapp || '', company: contact.company || '' }, data, { ref: CX.ref(), oid: CX.oref(), contact, leadScore: q.score, tags: q.tags, submittedAt: new Date().toISOString() }); // ref = identifiant du contact CRM (brief.html?cid=…)
     CX.store.set('lead', lead); CX.store.set('brief_step', 0);
     $('next').disabled = true; $('next').textContent = 'Envoi…';
-    CX.send('brief_complete', { cid: CX.ref(), oid: CX.oref(), lead }).then(() => { location.href = 'rdv.html'; });
+    CX.send('brief_complete', { cid: CX.ref(), contact_id: CX.ref(), oid: CX.oref(), lead }).then(() => { location.href = 'rdv.html'; });
   });
   render();
 }
