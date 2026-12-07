@@ -78,7 +78,15 @@ if (window.__noBrief) location.replace('brief.html' + location.search);
     if (parts.length > 1) q.set('last_name', parts.slice(1).join(' '));
     if (c.email) q.set('email', c.email);
     if (c.whatsapp) q.set('phone', c.whatsapp);
-    const url = CX.CONFIG.booking + (q.toString() ? (CX.CONFIG.booking.includes('?') ? '&' : '?') + q.toString() : '');
+    // The brief answers go too (sector, company, role, budget, goal): the calendar form fills the matching CRM fields by their key.
+    const L = CX.store.get('lead') || {}, utm = CX.store.get('utm') || {};
+    const add = (k, v) => { v = Array.isArray(v) ? v.join(', ') : v; if (v) q.set(k, String(v).slice(0, 200)); };
+    add('company_name', (stored.company || L.company)); add('quels_est_votre_secteur', L.sector); add('secteur', L.sector); add('sector', L.sector); add('titre_du_poste', L.role); add('job_title', L.role);
+    add('quel_est_votre_budget_marketing_mensuel_estim_v2_', L.adbudget); add('quel_rsultat_voulezvous_atteindre_en_priorit_', L.goal);
+    Object.keys(utm).forEach(k => { if (utm[k] && typeof utm[k] === 'string' && !q.has(k)) q.set(k, utm[k]); });
+    // Also in this page's own address: the CRM embed script (form_embed.js) copies the page's query string into the calendar.
+    try { const pq = new URLSearchParams(location.search); q.forEach((v, k) => { if (!pq.has(k)) pq.set(k, v); }); history.replaceState(null, '', location.pathname + '?' + pq.toString()); } catch (_) {}
+    const url =CX.CONFIG.booking + (q.toString() ? (CX.CONFIG.booking.includes('?') ? '&' : '?') + q.toString() : '');
     const cal = document.getElementById('cal');
     if (CX.framed) { // aperçu dans un cadre : le calendrier ne peut pas s'y afficher, il s'ouvre dans un nouvel onglet
       const p = cal.querySelector('.ph p'), a = document.createElement('a');
@@ -95,8 +103,7 @@ if (window.__noBrief) location.replace('brief.html' + location.search);
       const sc = document.createElement('script'); sc.src = new URL(CX.CONFIG.booking).origin + '/js/form_embed.js'; document.body.appendChild(sc);
     }
   }
-  // Événement Schedule quand le calendrier signale une réservation terminée
-  window.addEventListener('message', e => { try { const d = typeof e.data === 'string' ? e.data : JSON.stringify(e.data); if (/booking-complete/i.test(d) && !CX.store.get('booked')) { CX.store.set('booked', true); location.href = 'merci-rdv.html'; } } catch (_) {} });
+  // Pas d'écouteur postMessage : la redirection native du calendrier (réglée dans le CRM) envoie vers merci-rdv.html, qui compte la réservation une seule fois.
 }
 </script>
 </body>
