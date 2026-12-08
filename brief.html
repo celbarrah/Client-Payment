@@ -112,6 +112,7 @@
   const R = (id, label, opts, extra) => Object.assign({ id, label, type: 'radio', opts, req: true }, extra || {});
   const SCREENS = [
     { id: 'entreprise', step: 'Entreprise', title: 'Votre entreprise', sub: 'Des ordres de grandeur suffisent.', fields: [
+      { id: 'company', label: 'Nom de votre entreprise', type: 'text', req: true, ac: 'organization' },
       R('sector', 'Votre secteur', ['Immobilier', 'Automobile', 'Santé / esthétique', 'Formation', 'Retail / e-commerce', 'Services B2B', 'Autre']),
       R('revenue', 'Votre chiffre d’affaires annuel', ['< 1 M DH', '1 à 5 M DH', '5 à 20 M DH', '20 à 100 M DH', '> 100 M DH']),
       R('team', 'Taille de votre équipe commerciale', ['0', '1 à 2', '3 à 10', 'Plus de 10']),
@@ -135,6 +136,7 @@
   ];
 
   const data = Object.assign({}, CX.store.get('brief') || {});
+  if (!data.company) data.company = (CX.store.get('contact') || {}).company || ''; // already known from the CRM link: prefilled
   data.offer = CX.store.get('offer_url') || (CX.store.get('order') || {}).offer || CX.store.get('offer') || '';
   let cur = Math.min(CX.store.get('brief_step') || 0, 2);
   const screens = () => SCREENS;
